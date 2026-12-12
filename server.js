@@ -1,0 +1,265 @@
+import { createServer } from 'node:http'
+import { readFileSync } from 'node:fs'
+import { randomBytes, randomInt } from 'node:crypto'
+import { WebSocketServer } from 'ws'
+import { logo } from './public/art.js'
+import { pack, addMaterial, roomTopics, library, start, submit, view, active } from './engine.js'
+
+const assets = new Map()
+function file(path, mime, source) {
+  assets.set('/' + path, [mime, readFileSync(source || 'public/' + path)])
+}
+file('', 'text/html; charset=utf-8', 'public/index.html')
+for (const name of ['app.js', 'art.js']) file(name, 'text/javascript')
+file('style.css', 'text/css')
+for (const f of ['outfit', 'dm-sans'])
+  file(
+    f + '.woff2',
+    'font/woff2',
+    'node_modules/@fontsource-variable/' + f + '/files/' + f + '-latin-wght-normal.woff2',
+  )
+const icons =
+  'users clock-3 arrow-right arrow-left circle-help door-open copy check x grid-2x2 messages-square book-open brain pen-line chevron-down chevron-right lightbulb log-out send trophy settings-2 refresh-cw play link user-plus plus minus eye eye-off audio-lines shapes graduation-cap list-checks'.split(
+    ' ',
+  )
+assets.set('/icons.svg', [
+  'image/svg+xml',
+  '<svg xmlns="http://www.w3.org/2000/svg">' +
+    icons
+      .map((id) => {
+        const svg = readFileSync('node_modules/lucide-static/icons/' + id + '.svg', 'utf8')
+        return (
+          '<symbol id="' +
+          id +
+          '" viewBox="0 0 24 24">' +
+          svg.split(/<svg[^>]*>/)[1].split('</svg>')[0] +
+          '</symbol>'
+        )
+      })
+      .join('') +
+    '</svg>',
+])
+assets.set('/library', ['application/json', JSON.stringify(library)])
+assets.set('/logo.svg', [
+  'image/svg+xml',
+  logo.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'),
+])
+assets.set('/health', ['text/plain', 'ok'])
+const rooms = new Map(),
+  alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+const makeCode = () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join('')
+const send = (ws, obj) => {
+  if (ws?.readyState === 1) ws.send(JSON.stringify(obj))
+}
+const requireThat = (ok, msg) => {
+  if (!ok) throw Error(msg)
+}
+function config(r, m) {
+  const game = library.find((g) => g.id === m.game)
+  requireThat(
+    game && Number.isInteger(m.topic) && pack(game.id, r.custom)[m.topic],
+    'Choose a game and a topic.',
+  )
+  Object.assign(r, { game: m.game, topic: m.topic, timer: m.timer !== false })
+}
+function reset(r) {
+  r.stage = 'lobby'
+  r.seq++
+  r.chat = []
+  r.answers = {}
+  r.scores = []
+}
+function state(r, p) {
+  const i = r.players.indexOf(p)
+  return {
+    custom: roomTopics(r),
+    code: r.code,
+    token: p.token,
+    game: r.game,
+    topic: r.topic,
+    timer: r.timer,
+    stage: r.stage,
+    seq: r.seq,
+    round: r.round,
+    me: i,
+    host: p === r.host,
+    elapsed: Date.now() - r.started,
+    chat: r.chat,
+    players: r.players.map((q, j) => ({
+      name: q.name,
+      online: !!q.ws,
+      host: q === r.host,
+      total: q.total,
+      waiting: active(r, j) && !r.answers[j],
+      score: r.stage === 'end' ? r.scores[j] : undefined,
+    })),
+    submitted: !!r.answers[i],
+    screen: r.stage === 'lobby' ? null : view(r, i),
+  }
+}
+function update(r) {
+  for (const p of r.players) if (p.ws) send(p.ws, { room: state(r, p) })
+}
+function remove(r, p) {
+  const ws = p.ws
+  if (ws) {
+    ws.member = null
+    send(ws, { left: true })
+  }
+  r.players = r.players.filter((q) => q !== p)
+  if (!r.players.length) {
+    rooms.delete(r.code)
+    return
+  }
+  if (p === r.host) r.host = r.players.find((q) => q.ws) || r.players[0]
+  reset(r)
+  update(r)
+}
+function run(ws, m) {
+  const { type } = m
+  if (!ws.member) {
+    let r = rooms.get(m.code),
+      p
+    if (type === 'resume') {
+      p = r?.players.find((q) => q.token === m.token)
+      if (!p) return send(ws, { left: true, error: 'This session has ended. Please join a room again.' })
+      if (p.ws) {
+        p.ws.member = null
+        send(p.ws, { left: true, error: 'You joined on another tab.' })
+      }
+      if (!r.host.ws && r.host.offlineAt && Date.now() - r.host.offlineAt > 15000) r.host = p
+    } else {
+      requireThat(['create', 'join'].includes(type), 'Join a room first.')
+      const name = String(m.name || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+      requireThat(name && name.length <= 20, 'Use a name of 1 to 20 characters.')
+      p = { name, token: randomBytes(24).toString('hex'), total: 0 }
+      if (type === 'create') {
+        requireThat(rooms.size < 1500, 'All rooms are busy. Please try again later.')
+        let code = makeCode()
+        while (rooms.has(code)) code = makeCode()
+        r = { code, custom: [], players: [], host: p, seq: 0, round: 0 }
+        config(r, m)
+        reset(r)
+        rooms.set(code, r)
+      }
+      requireThat(r, 'Room not found. Check the four letters with your host.')
+      requireThat(r.stage === 'lobby', 'A round is running. Ask the host to return to the lobby.')
+      requireThat(r.players.length < 6, 'This room is full. Start another group.')
+      requireThat(
+        !r.players.some((q) => q.name.toLowerCase() === name.toLowerCase()),
+        'That name is taken. Add an initial.',
+      )
+      r.players.push(p)
+    }
+    p.ws = ws
+    ws.member = { r, p }
+    r.last = Date.now()
+    return update(r)
+  }
+  const { r, p } = ws.member
+  r.last = Date.now()
+  if (type === 'leave') return remove(r, p)
+  if (type === 'chat') {
+    const message = String(m.message || '').trim()
+    requireThat(message && message.length <= 360, 'Use up to 360 characters.')
+    r.chat = [...r.chat.slice(-49), [p.name, message]]
+  } else if (type === 'answer') {
+    submit(r, r.players.indexOf(p), m.seq, m.answers)
+    if (r.stage === 'end')
+      r.players.forEach((q, j) => {
+        q.total += r.scores[j]
+      })
+  } else {
+    requireThat(p === r.host && m.seq === r.seq, 'Only the host can do that.')
+    if (type === 'remove') {
+      const q = r.players[m.index]
+      requireThat(q && q !== p && m.name === q.name, 'Check the player name.')
+      return remove(r, q)
+    }
+    if (type === 'lobby') reset(r)
+    if (type === 'material' && r.stage === 'lobby') addMaterial(r, m)
+    if (type === 'settings' && r.stage === 'lobby') config(r, m)
+    if (type === 'start' && r.stage === 'lobby') {
+      const g = library.find((x) => x.id === r.game)
+      requireThat(
+        r.players.length >= g.min && r.players.every((q) => q.ws),
+        'Wait for everyone to join or remove offline players.',
+      )
+      start(r)
+    }
+  }
+  update(r)
+}
+const server = createServer((req, res) => {
+  const path = req.url.split('?')[0]
+  const asset = assets.get(path)
+  if (!asset) {
+    res.writeHead(404)
+    res.end()
+    return
+  }
+  res.writeHead(200, {
+    'Content-Type': asset[0],
+    'Cache-Control': 'no-cache',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy':
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  })
+  res.end(asset[1])
+})
+const sockets = new WebSocketServer({ server, path: '/play', maxPayload: 8192 })
+sockets.on('connection', (ws) => {
+  let last = 0,
+    count = 0
+  ws.alive = true
+  ws.on('error', () => ws.terminate())
+  ws.on('pong', () => (ws.alive = true))
+  ws.on('message', (buf) => {
+    if (Date.now() - last > 1000) {
+      count = 0
+      last = Date.now()
+    }
+    if (++count > 24) return ws.close(1008)
+    try {
+      run(ws, JSON.parse(buf))
+    } catch (e) {
+      send(ws, { error: e.message })
+    }
+  })
+  ws.on('close', () => {
+    if (!ws.member) return
+    const { r, p } = ws.member
+    p.ws = null
+    p.offlineAt = Date.now()
+    update(r)
+    setTimeout(() => {
+      if (!p.ws && r.host === p) {
+        r.host = r.players.find((q) => q.ws) || p
+        update(r)
+      }
+    }, 15000).unref()
+  })
+})
+setInterval(() => {
+  for (const ws of sockets.clients) {
+    if (!ws.alive) ws.terminate()
+    else {
+      ws.alive = false
+      ws.ping()
+    }
+  }
+  for (const r of rooms.values())
+    if (Date.now() - r.last > 3 * 3600e3) {
+      rooms.delete(r.code)
+      for (const p of r.players)
+        if (p.ws) {
+          p.ws.member = null
+          send(p.ws, { left: true, error: 'This room closed after three hours without activity.' })
+        }
+    }
+}, 25000).unref()
+server.listen(process.env.PORT || 3000, '0.0.0.0', () =>
+  console.log('Listening on ' + server.address().port),
+)

@@ -1,0 +1,25 @@
+[
+  ["Law", "Precedent", "An earlier legal decision used to guide a later case."],
+  ["Law", "Liability", "Legal responsibility for an action, a debt or damage."],
+  ["Economics", "Opportunity cost", "The value of the best option you give up when making a choice."],
+  ["Economics", "Elasticity", "A measure of how strongly one quantity responds to a change in another."],
+  ["Psychology", "Habituation", "A weaker response to something after you experience it many times."],
+  ["Psychology", "Cognition", "The mental processes used to gain knowledge and understand information."],
+  ["Statistics", "Outlier", "A value that is very different from most others in a dataset."],
+  ["Statistics", "Median", "The middle value in an ordered list, or the mean of the two middle values."],
+  [
+    "Biology",
+    "Homeostasis",
+    "The process that keeps conditions inside a living system relatively stable."
+  ],
+  ["Biology", "Symbiosis", "A close, lasting relationship between organisms of different species."],
+  ["Language", "Register", "The style of language chosen for a particular situation or audience."],
+  ["Language", "Collocation", "A combination of words that often appear together."],
+  ["Physics", "Inertia", "The tendency of an object to resist a change in its motion."],
+  ["Physics", "Amplitude", "The maximum distance from the central position in an oscillation."],
+  [
+    "Education",
+    "Scaffolding",
+    "Temporary support that helps a learner complete a task more independently over time."
+  ]
+]

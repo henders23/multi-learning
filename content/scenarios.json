@@ -1,0 +1,149 @@
+{
+  "bias": [
+    [
+      "Psychology",
+      "Course choice",
+      "90 out of 100 students passed this course.",
+      "10 out of 100 students failed this course.",
+      "Would you take the course?",
+      "Framing",
+      "Both groups saw the same pass rate. A gain may feel different from a loss."
+    ],
+    [
+      "Economics",
+      "Shopping",
+      "A jacket used to cost £120. Today it costs £60.",
+      "A jacket costs £60 today.",
+      "Would you buy it for £60?",
+      "Anchoring",
+      "The old price can become a reference point even when the final price is the same."
+    ],
+    [
+      "Psychology",
+      "First impressions",
+      "A new teammate is creative, reliable, quiet and sometimes impatient.",
+      "A new teammate is sometimes impatient, quiet, reliable and creative.",
+      "Would you choose this person to lead your group?",
+      "Order effect",
+      "The same qualities appeared in reverse order. Early information may shape a first impression."
+    ],
+    [
+      "Health",
+      "A new service",
+      "A new booking system gives 4 in 5 patients an appointment on time.",
+      "A new booking system keeps 1 in 5 patients waiting.",
+      "Would you support this booking system?",
+      "Framing",
+      "These rates describe the same service. Positive language may change how people judge it."
+    ],
+    [
+      "Business",
+      "A new café",
+      "A café has a 4 out of 5 rating. You just heard a friend complain about a long wait.",
+      "A café has a 4 out of 5 rating.",
+      "Would you choose this café?",
+      "Availability",
+      "A vivid story can be easy to remember. It is also extra information, so the comparison cannot prove a cause."
+    ]
+  ],
+  "diagnosis": [
+    [
+      "Health",
+      "Case 1 · A tired student",
+      [
+        "A 21-year-old feels tired even after a full night of sleep.",
+        "The patient looks pale and feels short of breath on stairs.",
+        "A blood test shows low haemoglobin, the protein that carries oxygen.",
+        "Blood cells are smaller than usual.",
+        "Ferritin, a measure of stored iron, is low.",
+        "There is no fever or recent infection."
+      ],
+      ["Iron deficiency anaemia", "Seasonal allergy", "Migraine", "Common cold"],
+      "Low haemoglobin suggests anaemia. Small blood cells and low iron stores support iron deficiency."
+    ],
+    [
+      "Health",
+      "Case 2 · A repeating headache",
+      [
+        "The headache happens in separate attacks lasting several hours.",
+        "The pain beats in time with the pulse on one side of the head.",
+        "Bright light makes the pain worse.",
+        "The patient feels sick during attacks.",
+        "Examination between attacks is normal.",
+        "A quiet, dark room often helps."
+      ],
+      ["Migraine", "Tension headache", "Seasonal allergy", "Iron deficiency anaemia"],
+      "Repeated attacks with one-sided pain, nausea and sensitivity to light fit migraine better than a typical tension headache."
+    ],
+    [
+      "Health",
+      "Case 3 · A spring problem",
+      [
+        "The patient sneezes often in spring.",
+        "The eyes are itchy and watery.",
+        "There is a clear liquid from the nose.",
+        "The patient has no fever or body aches.",
+        "Symptoms are worse outdoors on days with high pollen levels.",
+        "The same symptoms appeared last spring."
+      ],
+      ["Seasonal allergy", "Influenza", "Migraine", "Tension headache"],
+      "Repeated spring symptoms, itching and a link to pollen suggest a seasonal allergy."
+    ],
+    [
+      "Health",
+      "Case 4 · An evening cough",
+      [
+        "A student has repeated periods of coughing at night.",
+        "Running in cold weather sometimes causes difficulty breathing.",
+        "A high whistling sound occurs when breathing out.",
+        "Symptoms disappear between episodes.",
+        "Breathing tests show that airflow changes significantly over time.",
+        "The patient has a history of eczema, a skin condition."
+      ],
+      ["Asthma", "Iron deficiency anaemia", "Migraine", "Common cold"],
+      "Changing airflow, wheezing and repeated symptoms after exercise support asthma in this simplified case."
+    ],
+    [
+      "Health",
+      "Case 5 · Feeling thirsty",
+      [
+        "The patient drinks much more water than usual.",
+        "They wake several times at night to pass urine.",
+        "The patient has lost weight without trying.",
+        "Two fasting blood tests show glucose above the diabetes threshold.",
+        "A test of average blood sugar over three months is also high.",
+        "The patient reports blurred vision."
+      ],
+      ["Diabetes mellitus", "Seasonal allergy", "Tension headache", "Iron deficiency anaemia"],
+      "The repeated high blood sugar results, thirst and frequent urination support diabetes. These clues alone do not establish the type."
+    ]
+  ],
+  "commons": [
+    ["Economics", "Open lake", 25, 20],
+    ["Environment", "Slow recovery", 10, 20],
+    ["Politics", "Catch limit", 25, 8]
+  ],
+  "box": [
+    ["Mathematics", "Simple steps", ["Add 4", "Double it", "Subtract 3", "Multiply by 3"]],
+    [
+      "Mathematics",
+      "Two steps",
+      [
+        "Double it, then add 3",
+        "Add 3, then double it",
+        "Multiply by 3, then subtract 2",
+        "Subtract 2, then multiply by 3"
+      ]
+    ],
+    [
+      "Mathematics",
+      "Squares",
+      [
+        "Square it",
+        "Square it, then add 1",
+        "Add 1, then square it",
+        "Multiply it by the next whole number"
+      ]
+    ]
+  ]
+}
