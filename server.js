@@ -1,16 +1,17 @@
+import { begin, next, record, plan, chooseTopic } from './match.js'
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { randomBytes, randomInt } from 'node:crypto'
 import { WebSocketServer } from 'ws'
 import { logo } from './public/art.js'
-import { pack, addMaterial, roomTopics, library, start, submit, view, active } from './engine.js'
+import { pack, addMaterial, roomTopics, library, submit, view, active } from './engine.js'
 
 const assets = new Map()
 function file(path, mime, source) {
   assets.set('/' + path, [mime, readFileSync(source || 'public/' + path)])
 }
 file('', 'text/html; charset=utf-8', 'public/index.html')
-for (const name of ['app.js', 'art.js']) file(name, 'text/javascript')
+for (const name of ['app.js', 'art.js', 'boards.js']) file(name, 'text/javascript')
 file('style.css', 'text/css')
 for (const f of ['outfit', 'dm-sans'])
   file(
@@ -60,9 +61,17 @@ function config(r, m) {
     game && Number.isInteger(m.topic) && pack(game.id, r.custom)[m.topic],
     'Choose a game and a topic.',
   )
-  Object.assign(r, { game: m.game, topic: m.topic, timer: m.timer !== false })
+  const length = m.length ?? r.length ?? 3
+  requireThat([1, 3, 5].includes(length), 'Choose 1, 3 or 5 rounds.')
+  if (m.game !== r.game || length !== r.length || m.topic !== r.topic) r.lineup = null
+  Object.assign(r, { length, game: m.game, topic: m.topic, timer: m.timer !== false })
 }
 function reset(r) {
+  if (r.schedule) r.topic = r.schedule[0]
+  r.schedule = null
+  r.summary = []
+  r.round = 0
+  for (const q of r.players) q.total = 0
   r.stage = 'lobby'
   r.seq++
   r.chat = []
@@ -81,6 +90,10 @@ function state(r, p) {
     stage: r.stage,
     seq: r.seq,
     round: r.round,
+    length: r.length,
+    summary: r.summary,
+    schedule: r.schedule || plan(r),
+    sent: r.answers[i],
     me: i,
     host: p === r.host,
     elapsed: Date.now() - r.started,
@@ -167,10 +180,7 @@ function run(ws, m) {
     r.chat = [...r.chat.slice(-49), [p.name, message]]
   } else if (type === 'answer') {
     submit(r, r.players.indexOf(p), m.seq, m.answers)
-    if (r.stage === 'end')
-      r.players.forEach((q, j) => {
-        q.total += r.scores[j]
-      })
+    if (r.stage === 'end') record(r)
   } else {
     requireThat(p === r.host && m.seq === r.seq, 'Only the host can do that.')
     if (type === 'remove') {
@@ -179,15 +189,30 @@ function run(ws, m) {
       return remove(r, q)
     }
     if (type === 'lobby') reset(r)
-    if (type === 'material' && r.stage === 'lobby') addMaterial(r, m)
+    if (type === 'material' && r.stage === 'lobby') {
+      addMaterial(r, m)
+      r.lineup = null
+    }
+    if (type === 'chooseTopic' && r.stage === 'lobby') chooseTopic(r, m.index, m.value)
     if (type === 'settings' && r.stage === 'lobby') config(r, m)
-    if (type === 'start' && r.stage === 'lobby') {
+    if (
+      (type === 'start' && r.stage === 'lobby') ||
+      (type === 'next' && r.stage === 'end') ||
+      (type === 'rematch' && r.stage === 'end' && r.round === r.length)
+    ) {
       const g = library.find((x) => x.id === r.game)
       requireThat(
         r.players.length >= g.min && r.players.every((q) => q.ws),
         'Wait for everyone to join or remove offline players.',
       )
-      start(r)
+      if (type === 'next') next(r)
+      else {
+        if (type === 'rematch') {
+          r.lineup = null
+          r.topic = (r.topic + 1) % pack(r.game, r.custom).length
+        }
+        begin(r)
+      }
     }
   }
   update(r)
@@ -209,7 +234,14 @@ const server = createServer((req, res) => {
   })
   res.end(asset[1])
 })
-const sockets = new WebSocketServer({ server, path: '/play', maxPayload: 8192 })
+const sockets = new WebSocketServer({
+  server,
+  path: '/play',
+  maxPayload: 16384,
+  verifyClient: ({ req }) =>
+    !/(Android|iPhone|iPad|iPod|Mobile|Windows Phone)/i.test(req.headers['user-agent'] || '') &&
+    req.headers['sec-ch-ua-mobile'] !== '?1',
+})
 sockets.on('connection', (ws) => {
   let last = 0,
     count = 0

@@ -1,3 +1,4 @@
+import { board, updateBoard } from './boards.js'
 import { art, logo } from './art.js'
 const $ = (s) => document.querySelector(s)
 const main = $('main'),
@@ -74,7 +75,7 @@ function header() {
       : btn('join', icon('door-open', 21) + 'Join a room', 'primary'))
 }
 const meta = (g) =>
-  `<div class="meta"><span>${icon('users', 17)}${g.min}–6 players</span><span>${icon('clock-3', 16)}${g.time} min</span></div>`
+  `<div class="meta"><span>${icon('users', 17)}${g.min}–6 players</span><span>${icon('clock-3', 16)}${g.time} min / round</span></div>`
 const banner = (g) => `<div class="banner" style="--paint:${g.color}">${art(g.id)}</div>`
 function cards() {
   const games = library.filter(
@@ -95,8 +96,9 @@ function cards() {
     .forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === category))
 }
 function home() {
+  document.body.className = ''
   header()
-  main.innerHTML = `<section class="intro"><h1>Choose a game${rays}</h1><p>Practise academic skills together. Pick a game to host or join a friend’s room.</p></section>
+  main.innerHTML = `<section class="intro"><h1>Choose a game${rays}</h1><p>Play together on laptops. Choose a game to host or join a friend’s room.</p></section>
  <div class="tools"><label class="size smallcats">${icon('grid-2x2', 18)}<select id="cat" aria-label="Skill">${Object.keys(
    categories,
  )
@@ -165,8 +167,8 @@ function help() {
   const g = room && game(room.game)
   popup(`<div class="inset"><h2>${g ? g.name : 'How to play'}</h2>${
     g
-      ? meta(g) + rules(g)
-      : '<ol><li>Get a group of 2 to 6 people. Each person needs a phone, tablet or computer.</li><li>One player picks a game, subject and topic, then creates a room.</li><li>Others choose “Join a room” and enter the four letters, or open the shared link.</li><li>The host starts the game. Read your private instructions and send your answers. Talk together in person, on a call or in chat.</li><li>Compare answers, discuss the results and try another round.</li></ol>'
+      ? meta(g) + rules(g) + note(['Example', g.example])
+      : '<ol><li>Get a group of 2 to 6 people. Each player needs a laptop and a separate screen.</li><li>One player picks a game, subject and topic, then creates a room.</li><li>Others choose “Join a room” and enter the four letters, or open the shared link.</li><li>The host starts the game. Read your private instructions and send your answers. Talk together in person, on a call or in chat.</li><li>Compare answers, discuss the results and try another round.</li></ol>'
   }
  <p>The timer is a guide. You can always take more time. Use a nickname and keep personal information out of the chat.</p>${btn('close', 'Got it', 'wide primary')}</div>`)
 }
@@ -195,6 +197,7 @@ function connect() {
     const m = JSON.parse(e.data)
     if (m.left) {
       sessionStorage.removeItem('session')
+      sessionStorage.removeItem('draft')
       room = null
       library = baseLibrary
       lastState = ''
@@ -221,20 +224,44 @@ function connect() {
 const player = (
   p,
   i,
-) => `<div class="person"><b class="avatar a${i}">${esc([...p.name][0].toUpperCase())}</b><div>${esc(p.name)}${i === room.me ? ' (you)' : ''}<small>${[p.host ? 'Host' : '', !p.online ? 'Offline' : room.stage === 'lobby' ? p.total + ' pts' : room.stage === 'end' ? p.total + ' total' : p.waiting ? 'Thinking…' : 'Ready'].filter(Boolean).join(' · ')}</small></div>
- ${room.stage === 'end' && room.game !== 'bias' ? '<b class="pts">+' + p.score + '</b>' : room.host && i !== room.me && (room.stage === 'lobby' || !p.online) ? btn('remove', icon('x', 16), 'quiet mini', 'data-i="' + i + '" aria-label="Remove ' + esc(p.name) + '"') : p.online ? '<span class="online"></span>' : ''}</div>`
+) => `<div class="person"><b class="avatar a${i}">${esc([...p.name][0].toUpperCase())}</b><div>${esc(p.name)}${i === room.me ? ' (you)' : ''}<small>${[p.host ? 'Host' : '', !p.online ? 'Offline' : room.stage === 'lobby' ? 'In room' : room.stage === 'end' ? p.total + ' total' : p.waiting ? 'Thinking…' : 'Ready'].filter(Boolean).join(' · ')}</small></div>
+ ${room.stage === 'end' ? '<b class="pts">+' + p.score + '</b>' : room.host && i !== room.me && (room.stage === 'lobby' || !p.online) ? btn('remove', icon('x', 16), 'quiet mini', 'data-i="' + i + '" aria-label="Remove ' + esc(p.name) + '"') : p.online ? '<span class="online"></span>' : ''}</div>`
 function sidebar() {
-  return `<aside><div class="panel share"><div class="caption">Room code</div><div class="room-code">${room.code}${btn('copy', icon('copy', 21), 'quiet', 'aria-label="Copy room code"')}</div>${btn('link', icon('link', 17) + 'Copy invite link', 'outline wide')}</div>
+  return `<aside>${room.stage === 'lobby' ? '<div class="panel share"><div class="caption">Room code</div><div class="room-code">' + room.code + btn('copy', icon('copy', 21), 'quiet', 'aria-label="Copy room code"') + '</div>' + btn('link', icon('link', 17) + 'Copy invite link', 'outline wide') + '</div>' : ''}
  <div class="panel"><h3 id="count"></h3><div id="players"></div></div>
- <div class="panel"><h3>${icon('messages-square')} Room chat</h3><div id="messages" aria-live="polite"></div>
+ <div class="panel chatpanel"><h3>${icon('messages-square')} Room chat</h3><div id="messages" aria-live="polite"></div>
  <form id="chat"><input name="message" aria-label="Chat message" maxlength="360" required placeholder="Message everyone" autocomplete="off"><button class="primary" aria-label="Send message">${icon('send')}</button></form></div>
- ${room.host && room.stage !== 'lobby' && room.stage !== 'end' ? btn('reset', icon('refresh-cw', 16) + 'End round early', 'quiet wide') : ''}</aside>`
+ ${room.host && room.stage !== 'lobby' && room.stage !== 'end' ? btn('reset', icon('refresh-cw', 16) + 'Stop match', 'quiet wide') : ''}</aside>`
+}
+function topicsForRound(g, index, topic) {
+  if (!room.host || index === 0) return esc(g.topics[topic].title)
+  return (
+    '<select data-round="' +
+    index +
+    '" aria-label="Round ' +
+    (index + 1) +
+    ' topic">' +
+    g.topics
+      .map((o, k) =>
+        k === room.topic
+          ? ''
+          : '<option value="' +
+            k +
+            '" ' +
+            (k === topic ? 'selected' : '') +
+            '>' +
+            esc(o.subject + ' · ' + o.title) +
+            '</option>',
+      )
+      .join('') +
+    '</select>'
+  )
 }
 function lobby(g) {
-  return `${banner(g)}<section class="inset"><h2>${g.name}</h2>${meta(g)}${rules(g)}
+  return `<div class="brief">${banner(g)}<section class="inset"><h2>${g.name}</h2>${meta(g)}${rules(g)}<details class="example"><summary>Show an example</summary><p>${esc(g.example)}</p></details></section></div><section class="inset plan"><h3>Match setup</h3>
  ${
    room.host
-     ? `<div class="settings"><label>Game<select id="games">${library.map((x) => '<option value="' + x.id + '" ' + (x === g ? 'selected' : '') + '>' + x.name + '</option>').join('')}</select></label>
+     ? `<div class="settings"><div class="pair"><label>Game<select id="games">${library.map((x) => '<option value="' + x.id + '" ' + (x === g ? 'selected' : '') + '>' + x.name + '</option>').join('')}</select></label><label>Match length<select id="length">${[1, 3, 5].map((n) => '<option value="' + n + '" ' + (n === room.length ? 'selected' : '') + '>' + n + (n === 1 ? ' round' : ' rounds') + ' · ~' + n * g.time + ' min</option>').join('')}</select></label></div>
  ${topics(g, room.topic)}${room.custom[g.id] ? btn('material', icon('plus', 17) + 'Add a class topic', 'outline add') : ''}<label class="tick"><input type="checkbox" id="timer" ${room.timer ? 'checked' : ''}> Show a timer (extra time is always allowed)</label></div>
  <div id="start"></div>`
      : '<div class="note"><b>' +
@@ -242,54 +269,124 @@ function lobby(g) {
        '</b>' +
        esc(g.topics[room.topic].title) +
        '</div><p>Wait for the host to start the round.</p>'
- }</section>`
+ }<div class="round-list"><h3>Round topics</h3>${room.schedule.map((i, k) => '<div><b>' + (k + 1) + '</b> ' + topicsForRound(g, k, i) + '</div>').join('')}</div></section>`
 }
 function field(f) {
   const label = esc(f.label),
     key = f.key
   if (f.type === 'text')
-    return `<label>${label}<textarea rows="${f.limit > 320 ? 5 : 3}" maxlength="${f.limit}" name="${key}" placeholder="Write here…" required>${esc(f.initial)}</textarea><small class="counter">${f.initial?.length || 0} / ${f.limit}</small></label>`
+    return `<label>${label}<textarea rows="${f.limit > 320 ? 5 : f.limit <= 180 ? 2 : 3}" maxlength="${f.limit}" name="${key}" placeholder="Write here…" required>${esc(f.initial)}</textarea><small class="counter">${f.initial?.length || 0} / ${f.limit}</small></label>`
   if (f.type === 'number')
     return `<label>${label}<input name="${key}" required type="number" inputmode="${f.min < 0 ? 'text' : 'numeric'}" min="${f.min}" max="${f.max}" step="1" placeholder="${f.min} to ${f.max}"></label>`
   if (f.type === 'select')
-    return `<label>${label}<select name="${key}" required><option value="">Choose a task</option>${f.options.map((v, i) => '<option value="' + i + '">' + esc(v) + '</option>').join('')}</select></label>`
+    return `<label>${label}<select name="${key}" required><option value="">Choose one</option>${f.options.map((v, i) => '<option value="' + i + '">' + esc(v) + '</option>').join('')}</select></label>`
   return `<fieldset><legend>${label}</legend>${f.options.map((opt, k) => `<label class="choice"><input type="${f.type === 'checks' ? 'checkbox' : 'radio'}" name="${key}" value="${k}" ${f.type === 'checks' ? '' : 'required'}>${esc(opt)}</label>`).join('')}</fieldset>`
 }
+function waiting(s) {
+  if (room.submitted) {
+    const answers = s.fields
+      .map((f) => [f.label, room.sent?.[f.key]])
+      .filter(([, a]) => a != null && a !== '')
+    return (
+      '<div class="saved" role="status">' +
+      icon('check') +
+      ' Sent. Waiting for the others…</div>' +
+      answers.map(([k, v]) => note([k, Array.isArray(v) ? v.join('\n') || 'None' : v])).join('')
+    )
+  }
+  return '<div class="saved">' + icon('messages-square') + ' Follow the discussion in room chat.</div>'
+}
+const note = ([title, body]) =>
+  '<div class="note"><b>' + esc(title) + '</b><div>' + esc(body) + '</div></div>'
+function results(g) {
+  const { players, me, screen: s, summary, host } = room
+  const final = room.round === room.length,
+    high = Math.max(...players.map((p) => p.total)),
+    best = players.filter((p) => p.total === high)
+  const headline =
+    high === 0
+      ? 'Game complete'
+      : best.length === players.length
+        ? 'Everyone tied'
+        : best.map((p) => esc(p.name)).join(' & ') + (best.length > 1 ? ' share first place' : ' wins!')
+  const scoreRows = players
+    .map((p, i) => ({ ...p, i }))
+    .sort((a, b) => b.total - a.total)
+    .map(
+      (p) =>
+        `<tr class="${p.total === high && high ? 'leader' : ''}"><th>${p.total === high && high ? icon('trophy', 16) : ''} ${esc(p.name)}${p.i === me ? ' (you)' : ''}</th>${summary.map((h) => '<td>' + h.scores[p.i] + '</td>').join('')}<td><b>${p.total}</b></td></tr>`,
+    )
+    .join('')
+  const actions = host
+    ? btn(
+        final ? 'rematch' : 'next',
+        (final ? 'Play again' : 'Start round ' + (room.round + 1)) + icon('arrow-right'),
+        'primary next',
+      ) + btn('lobby', 'Back to lobby', 'outline')
+    : '<p>Wait for your host to continue.</p>'
+  return `<div class="stripe" style="--paint:${g.color}"><div><div class="caption">${final ? 'Final results' : 'Round ' + room.round + ' complete'}</div><h2>${final ? headline : esc(summary.at(-1).fact)}</h2></div>${art(g.id)}</div>
+ <div class="inset results"><div class="endbuttons">${actions}</div>${!final ? '<div class="upcoming">Next topic · ' + esc(g.topics[room.schedule[room.round]].title) + '</div>' : ''}
+ <div class="recap"><section><h3>${icon('trophy')} Match scores</h3>
+ <table><thead><tr><th>Player</th>${summary.map((_, k) => '<th>R' + (k + 1) + '</th>').join('')}<th>Total</th></tr></thead><tbody>${scoreRows}</tbody></table></section>
+ <section class="points"><h3>Your round · +${players[me].score}</h3>${s.notes.map((n) => '<div>' + esc(n) + '</div>').join('')}</section></div>
+ <div class="discuss">${icon('messages-square')} ${esc(s.help)}</div>
+ ${final ? '<h3>Match highlights</h3>' + summary.map((h, i) => '<div class="highlight"><b>' + (i + 1) + '. ' + esc(h.topic) + '</b><span>' + esc(h.fact) + '</span></div>').join('') : ''}
+ <h3>Round review</h3><div class="reviews">${s.cards.map(note).join('')}</div></div>`
+}
 function play(g) {
-  const { screen: s, players, me, submitted, host } = room,
-    end = room.stage === 'end'
-  const prompt = room.game === 'lexicon' ? 'Word' : room.game === 'diagnosis' ? 'Case' : 'Topic'
+  const { screen: s, me, submitted, players } = room
+  if (room.stage === 'end') return results(g)
   const t = g.topics[room.topic]
-  return `<div class="stripe" style="--paint:${g.color}"><div><div class="caption">${prompt} · ${esc(t.subject)}</div><h2>${esc(t.title)}</h2></div>${art(g.id)}</div>
- <div class="inset"><div class="row"><h2>${esc(s.title)}</h2>${!end && room.timer ? '<span id="clock"></span>' : ''}</div>
- <p>${esc(s.help)}</p>
- ${s.stock !== undefined ? '<div class="lake"><div style="width:' + s.stock + '%"></div></div>' : ''}
- ${s.progress ? '<div class="tracks">' + Array.from({ length: s.progress[1] }, (_, k) => '<span class="' + (k < s.progress[0] ? 'filled' : '') + '"></span>').join('') + '</div>' : ''}
- ${
-   end && g.id !== 'bias'
-     ? '<div class="scores">' +
-       players
-         .map((p, i) => ({ ...p, i }))
-         .sort((a, b) => b.score - a.score)
-         .map(
-           (p, k) =>
-             '<div>' +
-             (p.score === Math.max(...players.map((q) => q.score)) && p.score > 0
-               ? icon('trophy')
-               : '') +
-             esc(p.name) +
-             ' <b>+' +
-             p.score +
-             '</b></div>',
-         )
-         .join('') +
-       '</div>'
-     : ''
- }
- ${s.cards.map(([title, body]) => '<div class="note"><b>' + esc(title) + '</b><div>' + esc(body) + '</div></div>').join('')}
- ${!end && !t.custom && ['smuggle', 'overclaim', 'auction', 'sabotage'].includes(g.id) ? '<small>Practice sources and figures are fictional.</small>' : ''}
- ${end ? (host ? btn('lobby', 'Next round or change game ' + icon('arrow-right'), 'primary wide next') : '<p>Wait for your host to choose the next round.</p>') : submitted ? '<div class="saved" role="status">' + icon('check') + ' Sent. Waiting for the others…</div>' : players[me].waiting ? `<form id="answer">${s.fields.map(field).join('')}<button class="primary wide">${esc(s.button)} ${icon('arrow-right')}</button></form>` : ''}
- ${s.chat && !end ? btn('talk', icon('messages-square', 17) + 'Go to room chat', 'quiet wide mobile') : ''}</div>`
+  const focus = players[me].waiting && !submitted
+  return `<div class="stripe" style="--paint:${g.color}"><div><div class="caption">${esc(t.subject)}</div><h2>${esc(t.title)}</h2></div>${art(g.id)}</div>
+ <div class="desk" data-game="${room.game}" style="--paint:${g.color}">
+ <section class="reference" tabindex="0" aria-label="Reference material"><button class="more" hidden data-action="scroll" type="button">More below ↓</button>${board(room)}${s.cards.map(note).join('')}
+ ${!t.custom && ['smuggle', 'overclaim', 'auction', 'sabotage'].includes(g.id) ? '<small>Practice sources and figures are fictional.</small>' : ''}</section>
+ <section class="action"><div class="row"><h2>${esc(s.title)}</h2>${room.timer ? '<span id="clock"></span>' : ''}</div><p>${esc(s.help)}</p>
+ ${focus ? `<form id="answer">${s.fields.map(field).join('')}${['commons', 'auction'].includes(room.game) ? '<output id="forecast"></output>' : ''}<button class="primary wide">${esc(s.button)} ${icon('arrow-right')}</button></form>` : waiting(s)}</section></div>`
+}
+function steps(g) {
+  const s = room.screen
+  if (!s || room.stage === 'end') return ''
+  return (
+    '<div class="steps">' +
+    s.steps
+      .map(
+        (name, i) =>
+          '<span class="' +
+          (s.step === i ? 'current' : s.step > i ? 'done' : '') +
+          '">' +
+          (s.step > i ? icon('check', 14) : i + 1) +
+          ' ' +
+          name +
+          '</span>',
+      )
+      .join('') +
+    '</div>'
+  )
+}
+function saveDraft() {
+  if (!$('#answer')) return
+  sessionStorage.setItem(
+    'draft',
+    JSON.stringify([room.token, room.seq, Array.from(new FormData($('#answer')))]),
+  )
+}
+function restoreDraft() {
+  const data = JSON.parse(sessionStorage.getItem('draft') || 'null')
+  if (!data) return
+  if (data[0] !== room.token || data[1] !== room.seq || room.submitted) {
+    sessionStorage.removeItem('draft')
+    return
+  }
+  if (!$('#answer')) return
+  for (const [name, value] of data[2])
+    for (const el of document.querySelectorAll('#answer [name="' + name + '"]')) {
+      if (el.matches('[type=checkbox],[type=radio]')) el.checked = el.value === value
+      else el.value = value
+      if (el.matches('textarea')) el.nextElementSibling.textContent = value.length + ' / ' + el.maxLength
+    }
+  updateBoard(room)
 }
 function render() {
   const g = game(room.game),
@@ -303,6 +400,8 @@ function render() {
     room.game,
     room.topic,
     room.timer,
+    room.length,
+    room.schedule.join(','),
   ].join('/')
   if (key !== lastState) {
     const newStep = key.split('/')[1] !== lastState.split('/')[1]
@@ -313,8 +412,20 @@ function render() {
     }
     lastState = key
     header()
-    main.innerHTML = `<div class="roomtitle"><h1>${l ? 'Game room' : g.name}</h1><span class="pill">${l ? 'Lobby' : 'Round ' + room.round}</span></div>
-  <div class="layout"><article class="panel game">${l ? lobby(g) : play(g)}</article>${sidebar()}</div>`
+    document.body.className = l ? 'inroom' : 'inroom playing'
+    main.innerHTML = `<div class="roomtitle"><h1>${l ? 'Game room' : g.name}</h1><span class="pill">${l ? 'Lobby' : 'Round ' + room.round + ' / ' + room.length}</span>${steps(g)}</div>
+  <div class="layout"><article class="panel game ${l ? 'lobby' : room.stage === 'end' ? 'complete' : 'live'}">${l ? lobby(g) : play(g)}</article>${sidebar()}</div>`
+    restoreDraft()
+    const ref = $('.reference')
+    if (ref) {
+      const tell = () => {
+        if (ref.isConnected)
+          ref.querySelector('.more').hidden = ref.scrollHeight - ref.clientHeight - ref.scrollTop < 15
+      }
+      ref.onscroll = tell
+      window.onresize = tell
+      document.fonts.ready.then(tell)
+    }
     if (message) $('#chat input').value = message
     if (newStep) {
       main.tabIndex = -1
@@ -369,7 +480,7 @@ function leave() {
     'Leave this room?',
     room.stage === 'lobby'
       ? 'You can join again with the room code.'
-      : 'Everyone will return to the lobby. The current round will close.',
+      : 'Everyone will return to the lobby and the match scores will be cleared.',
     'exit',
     'Leave room',
   )
@@ -380,6 +491,9 @@ document.onclick = async (e) => {
   if (!b) return
   const a = b.dataset.action
   switch (a) {
+    case 'scroll':
+      $('.reference').scrollBy({ top: $('.reference').clientHeight * 0.7, behavior: 'smooth' })
+      return
     case 'help':
       return help()
     case 'material':
@@ -404,15 +518,27 @@ document.onclick = async (e) => {
       return write({ type: 'leave' })
     case 'reset':
       return confirmAction(
-        'End this round?',
-        'The group will return to the lobby without scoring this round.',
+        'Stop this match?',
+        'Everyone will return to the lobby. Match scores will be cleared.',
         'lobby',
-        'End round',
+        'Stop match',
       )
+    case 'next':
+    case 'rematch':
     case 'start':
     case 'lobby':
+      if (a === 'lobby' && room.stage === 'end' && room.round < room.length)
+        return confirmAction(
+          'Finish this match early?',
+          'Returning to the lobby clears all match scores.',
+          'finish',
+          'Back to lobby',
+        )
       dialog.close()
       return write({ type: a })
+    case 'finish':
+      dialog.close()
+      return write({ type: 'lobby' })
     case 'talk':
       return $('#chat input').focus()
     case 'remove':
@@ -446,12 +572,18 @@ document.onclick = async (e) => {
   }
 }
 document.oninput = (e) => {
+  if (e.target.closest('#answer')) {
+    saveDraft()
+    updateBoard(room)
+  }
   if (e.target.matches('#answer textarea'))
     e.target.nextElementSibling.textContent = e.target.value.length + ' / ' + e.target.maxLength
 }
 document.onchange = (e) => {
+  if (e.target.dataset.round)
+    return write({ type: 'chooseTopic', index: +e.target.dataset.round, value: +e.target.value })
   const id = e.target.id
-  if (!['subject', 'topic', 'timer', 'games'].includes(id)) return
+  if (!['subject', 'topic', 'timer', 'games', 'length'].includes(id)) return
   const g = room ? game($('#games').value) : selected
   if (id === 'subject')
     $('#topic').innerHTML = topicList(g, $('#subject').selectedOptions[0].textContent, -1)
@@ -466,6 +598,7 @@ document.onchange = (e) => {
               g.topics.findIndex((o) => o.title === game(room.game).topics[room.topic].title),
             )
           : +$('#topic').value,
+      length: +$('#length').value,
       timer: $('#timer').checked,
     })
 }
@@ -509,6 +642,40 @@ async function boot() {
   baseLibrary = library = await fetch('/library').then((r) => r.json())
   home()
   connect()
-  if (code && session()?.code !== code) join(code)
+  if (code && session()?.code !== code) {
+    if (!narrow.matches) join(code)
+    else
+      narrow.addEventListener(
+        'change',
+        () => {
+          if (!room) join(code)
+        },
+        { once: true },
+      )
+  }
 }
-boot().catch(() => (main.innerHTML = '<p>Could not load the games. <a href="/">Try again</a></p>'))
+const mobile =
+  /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent) ||
+  navigator.userAgentData?.mobile ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const narrow = matchMedia('(max-width: 979px)')
+function guard() {
+  const locked = mobile || narrow.matches
+  if (locked && dialog.open) dialog.close()
+  for (const el of [main, $('header')]) el.inert = locked
+  $('#laptop').hidden = !locked
+  $('#laptop h2').textContent = mobile ? 'Please use a laptop' : 'Make your window wider'
+  $('#laptop p').textContent = mobile
+    ? 'Open this page on your laptop to host or join a game. Each player needs their own laptop.'
+    : 'Expand your browser window to at least 980 pixels to see the game board, your answers and the group chat together.'
+}
+narrow.addEventListener('change', guard)
+guard()
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.closest('#answer')) {
+    e.preventDefault()
+    $('#answer').requestSubmit()
+  }
+})
+if (!mobile)
+  boot().catch(() => (main.innerHTML = '<p>Could not load the games. <a href="/">Try again</a></p>'))

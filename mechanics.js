@@ -35,13 +35,13 @@ export function revision(order, drafts, questions, i) {
 }
 
 // Sealed bids. Each winning bid buys a single resource.
-export function auction(r, key, resource) {
+export function auction(r, key, resource, payment = key) {
   const highest = Math.max(...r.order.map((j) => r.answers[j][key]))
   const winners = shuffle(votes(r, key, highest))
   const winner = winners[0]
   if (highest) {
     r.owned[winner].push(resource)
-    r.money[winner] -= highest
+    r.money[winner] -= r.answers[winner][payment]
   }
   return { highest, winner, tied: winners.length > 1 }
 }

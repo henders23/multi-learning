@@ -23,6 +23,11 @@ test(
       ws.send(JSON.stringify(body))
       return JSON.parse((await answer)[0])
     }
+    const phone = new WebSocket('ws://127.0.0.1:' + port + '/play', {
+      headers: { 'User-Agent': 'iPhone Mobile' },
+    })
+    const [err] = await once(phone, 'error')
+    assert.match(err.message, /401/)
     const a = await connect(),
       b = await connect()
     const { room: h } = await request(a, { type: 'create', game: 'bias', topic: 0, name: 'Ada' })

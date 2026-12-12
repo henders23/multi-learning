@@ -44,6 +44,33 @@
       "Would you choose this café?",
       "Availability",
       "A vivid story can be easy to remember. It is also extra information, so the comparison cannot prove a cause."
+    ],
+    [
+      "Education",
+      "A popular module",
+      "Eight out of ten friends picked this optional course. It has two essays.",
+      "This optional course has two essays.",
+      "Would you choose this course?",
+      "Social influence",
+      "A popular choice may feel safer. Your friends may also know useful information about the course."
+    ],
+    [
+      "Politics",
+      "Campus travel",
+      "Students are already enrolled in a cycle scheme. They can leave at any time.",
+      "Students can join a cycle scheme at any time.",
+      "Would you be a member next term?",
+      "Default effect",
+      "Changing the starting option takes effort. More people may stay with a choice that was made for them."
+    ],
+    [
+      "Economics",
+      "A film ticket",
+      "You already paid £12 for a ticket. You are tired and the film has poor reviews. You cannot get a refund.",
+      "You received a free ticket. You are tired and the film has poor reviews.",
+      "Would you still go to the film?",
+      "Sunk cost",
+      "Money that cannot be recovered can affect decisions about the future. The cost is gone either way."
     ]
   ],
   "diagnosis": [
@@ -59,7 +86,12 @@
         "There is no fever or recent infection."
       ],
       ["Iron deficiency anaemia", "Seasonal allergy", "Migraine", "Common cold"],
-      "Low haemoglobin suggests anaemia. Small blood cells and low iron stores support iron deficiency."
+      "Low haemoglobin suggests anaemia. Small blood cells and low iron stores support iron deficiency.",
+      [
+        "Stored iron is below the reference range.",
+        "The student reports a diet low in iron.",
+        "The patient rarely has a headache."
+      ]
     ],
     [
       "Health",
@@ -73,7 +105,12 @@
         "A quiet, dark room often helps."
       ],
       ["Migraine", "Tension headache", "Seasonal allergy", "Iron deficiency anaemia"],
-      "Repeated attacks with one-sided pain, nausea and sensitivity to light fit migraine better than a typical tension headache."
+      "Repeated attacks with one-sided pain, nausea and sensitivity to light fit migraine better than a typical tension headache.",
+      [
+        "The attacks last 6 to 12 hours.",
+        "Walking upstairs makes the head pain worse.",
+        "There is no pattern linked to pollen."
+      ]
     ],
     [
       "Health",
@@ -87,7 +124,12 @@
         "The same symptoms appeared last spring."
       ],
       ["Seasonal allergy", "Influenza", "Migraine", "Tension headache"],
-      "Repeated spring symptoms, itching and a link to pollen suggest a seasonal allergy."
+      "Repeated spring symptoms, itching and a link to pollen suggest a seasonal allergy.",
+      [
+        "Symptoms settle when the student goes away from high pollen levels.",
+        "Itching is more noticeable than pain.",
+        "No one else at home is unwell."
+      ]
     ],
     [
       "Health",
@@ -101,7 +143,12 @@
         "The patient has a history of eczema, a skin condition."
       ],
       ["Asthma", "Iron deficiency anaemia", "Migraine", "Common cold"],
-      "Changing airflow, wheezing and repeated symptoms after exercise support asthma in this simplified case."
+      "Changing airflow, wheezing and repeated symptoms after exercise support asthma in this simplified case.",
+      [
+        "A home diary shows changing air flow from day to day.",
+        "Symptoms sometimes follow exercise.",
+        "There has been no fever."
+      ]
     ],
     [
       "Health",
@@ -115,13 +162,77 @@
         "The patient reports blurred vision."
       ],
       ["Diabetes mellitus", "Seasonal allergy", "Tension headache", "Iron deficiency anaemia"],
-      "The repeated high blood sugar results, thirst and frequent urination support diabetes. These clues alone do not establish the type."
+      "The repeated high blood sugar results, thirst and frequent urination support diabetes. These clues alone do not establish the type.",
+      [
+        "High blood sugar is confirmed again.",
+        "The patient often wakes thirsty.",
+        "Recent vision changes come and go."
+      ]
+    ],
+    [
+      "Health",
+      "Case 6 · A reading problem",
+      [
+        "A student says that text on the lecture screen looks blurred.",
+        "Reading a book at close range is easy.",
+        "The change happened slowly over several months.",
+        "Both eyes are affected in a similar way.",
+        "A distance vision test improves with a lens that spreads light out.",
+        "There is no eye pain or redness."
+      ],
+      ["Short-sightedness", "Long-sightedness", "Seasonal allergy", "Migraine"],
+      "Clear close vision and blurred distance vision fit short-sightedness. A lens that spreads light out corrects the focus.",
+      [
+        "A vision chart is easier to read at close range.",
+        "The student often narrows their eyes to read distant signs.",
+        "No unusual sensitivity to light was reported."
+      ]
+    ],
+    [
+      "Health",
+      "Case 7 · A recurring stomach problem",
+      [
+        "A student has stomach cramps and bloating after some meals.",
+        "Symptoms usually begin within two hours of drinking milk.",
+        "There is no rash, swelling or breathing difficulty.",
+        "Hard cheese rarely causes discomfort.",
+        "Milk without lactose causes no problems.",
+        "The student has no symptoms on days without dairy products."
+      ],
+      ["Lactose intolerance", "Seasonal allergy", "Migraine", "Milk protein allergy"],
+      "Discomfort after milk but not lactose-free milk suggests difficulty digesting lactose. Lactose-free milk still contains milk proteins.",
+      [
+        "The student tolerates milk proteins in lactose-free products.",
+        "Symptoms depend on how much milk the student drinks.",
+        "No symptoms follow a glass of water."
+      ]
+    ],
+    [
+      "Health",
+      "Case 8 · A change in routine",
+      [
+        "A student feels tired most days.",
+        "The student feels cold even when other people feel warm.",
+        "The skin has become dry.",
+        "There has been some weight gain over six months.",
+        "A blood test shows low levels of the thyroid hormone T4.",
+        "The level of thyroid-stimulating hormone is high."
+      ],
+      ["Underactive thyroid", "Overactive thyroid", "Migraine", "Seasonal allergy"],
+      "Low T4 with high thyroid-stimulating hormone supports a primary underactive thyroid. Feeling cold and tired also fits.",
+      [
+        "A repeat test shows low T4 and high thyroid-stimulating hormone.",
+        "The student reports slower thinking than usual.",
+        "The patient has no itchy eyes."
+      ]
     ]
   ],
   "commons": [
     ["Economics", "Open lake", 25, 20],
     ["Environment", "Slow recovery", 10, 20],
-    ["Politics", "Catch limit", 25, 8]
+    ["Politics", "Catch limit", 25, 8],
+    ["Environment", "The dry summer", 20, 16],
+    ["Business", "The holiday market", 30, 18]
   ],
   "box": [
     ["Mathematics", "Simple steps", ["Add 4", "Double it", "Subtract 3", "Multiply by 3"]],
@@ -144,6 +255,21 @@
         "Add 1, then square it",
         "Multiply it by the next whole number"
       ]
+    ],
+    [
+      "Mathematics",
+      "Patterns and remainders",
+      [
+        "Remainder after division by 3",
+        "Remainder after division by 4",
+        "Last digit of the square",
+        "Last digit after doubling"
+      ]
+    ],
+    [
+      "Mathematics",
+      "Distance from zero",
+      ["Distance from 5", "Distance from 8", "Twice the distance from 4", "Distance from 3, plus 1"]
     ]
   ]
 }

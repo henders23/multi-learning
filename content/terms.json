@@ -1,25 +1,107 @@
 [
-  ["Law", "Precedent", "An earlier legal decision used to guide a later case."],
-  ["Law", "Liability", "Legal responsibility for an action, a debt or damage."],
-  ["Economics", "Opportunity cost", "The value of the best option you give up when making a choice."],
-  ["Economics", "Elasticity", "A measure of how strongly one quantity responds to a change in another."],
-  ["Psychology", "Habituation", "A weaker response to something after you experience it many times."],
-  ["Psychology", "Cognition", "The mental processes used to gain knowledge and understand information."],
-  ["Statistics", "Outlier", "A value that is very different from most others in a dataset."],
-  ["Statistics", "Median", "The middle value in an ordered list, or the mean of the two middle values."],
+  [
+    "Law",
+    "Precedent",
+    "An earlier legal decision used to guide a later case.",
+    "A court follows the reasoning of an earlier court in a similar case.",
+    "A witness makes a statement before the hearing."
+  ],
+  [
+    "Law",
+    "Liability",
+    "Legal responsibility for an action, a debt or damage.",
+    "A company must pay for damage caused by its negligence.",
+    "A company chooses to offer a discount."
+  ],
+  [
+    "Economics",
+    "Opportunity cost",
+    "The value of the best option you give up when making a choice.",
+    "The wages you give up to attend a lecture instead of working.",
+    "The ticket price printed on a receipt."
+  ],
+  [
+    "Economics",
+    "Elasticity",
+    "A measure of how strongly one quantity responds to a change in another.",
+    "A 1% price increase leads to a 2% fall in demand.",
+    "A shop counts 200 items in its stockroom."
+  ],
+  [
+    "Psychology",
+    "Habituation",
+    "A weaker response to something after you experience it many times.",
+    "After a week you hardly notice the trains passing your window.",
+    "You memorise a new route to your classroom."
+  ],
+  [
+    "Psychology",
+    "Cognition",
+    "The mental processes used to gain knowledge and understand information.",
+    "A reader compares two ideas and forms a judgement.",
+    "A pupil’s knee moves automatically during a reflex test."
+  ],
+  [
+    "Statistics",
+    "Outlier",
+    "A value that is very different from most others in a dataset.",
+    "A value of 97 in the set 2, 3, 3, 4, 97.",
+    "A value of 3 in the set 2, 3, 3, 4, 97."
+  ],
+  [
+    "Statistics",
+    "Median",
+    "The middle value in an ordered list, or the mean of the two middle values.",
+    "For 1, 2 and 9 the answer is 2.",
+    "For 1, 2 and 9 the answer is 4."
+  ],
   [
     "Biology",
     "Homeostasis",
-    "The process that keeps conditions inside a living system relatively stable."
+    "The process that keeps conditions inside a living system relatively stable.",
+    "Sweating helps keep body temperature within a narrow range.",
+    "An animal grows larger as it gets older."
   ],
-  ["Biology", "Symbiosis", "A close, lasting relationship between organisms of different species."],
-  ["Language", "Register", "The style of language chosen for a particular situation or audience."],
-  ["Language", "Collocation", "A combination of words that often appear together."],
-  ["Physics", "Inertia", "The tendency of an object to resist a change in its motion."],
-  ["Physics", "Amplitude", "The maximum distance from the central position in an oscillation."],
+  [
+    "Biology",
+    "Symbiosis",
+    "A close, lasting relationship between organisms of different species.",
+    "A tree and a fungus live together and exchange nutrients.",
+    "Two birds pass each other once in flight."
+  ],
+  [
+    "Language",
+    "Register",
+    "The style of language chosen for a particular situation or audience.",
+    "Changing from “Hi” to “Dear Professor” for a formal email.",
+    "Changing a spelling mistake in a text to a friend."
+  ],
+  [
+    "Language",
+    "Collocation",
+    "A combination of words that often appear together.",
+    "English speakers often say “strong evidence”.",
+    "A dictionary lists the origins of the word “evidence”."
+  ],
+  [
+    "Physics",
+    "Inertia",
+    "The tendency of an object to resist a change in its motion.",
+    "A passenger continues moving forwards as the bus stops.",
+    "A thermometer shows that a drink has warmed up."
+  ],
+  [
+    "Physics",
+    "Amplitude",
+    "The maximum distance from the central position in an oscillation.",
+    "A wave moves 4 cm above its central position.",
+    "A wave completes 4 cycles each second."
+  ],
   [
     "Education",
     "Scaffolding",
-    "Temporary support that helps a learner complete a task more independently over time."
+    "Temporary support that helps a learner complete a task more independently over time.",
+    "A tutor provides sentence starters, then removes them as confidence grows.",
+    "A tutor writes a student’s entire assignment for them."
   ]
 ]

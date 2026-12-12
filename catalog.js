@@ -8,9 +8,9 @@ export const games = {
     8,
     '#c7baff',
     [
-      'Read two short sources. Write three sentences. Make one sound true, even though the sources do not support it.',
-      'Find the hidden sentence in each classmate’s text.',
-      'Earn 2 points for each correct choice and 1 for each reader you fool.',
+      'Write three sentences using two sources. Invent one detail and mark it in private.',
+      'Find the invention in each text. Explain one choice. Then check a reader’s reason against your own sources.',
+      'Score 2 per correct choice, 1 per reader fooled and 1 for a correct choice with an accepted reason.',
     ],
     'Which words made a claim seem reliable?',
   ],
@@ -22,9 +22,9 @@ export const games = {
     7,
     '#ffae91',
     [
-      'Read a short study. One secret writer must make a stronger claim than the evidence allows.',
-      'Write a conclusion, then question the writers and vote for the one who went too far.',
-      'Earn 2 points for finding the writer. The writer earns 1 for each missed vote.',
+      'One secret writer gets a tactic for making a claim too strong. Everyone else writes a careful conclusion.',
+      'Ask a writer for evidence and defend your own conclusion. Vote for the secret writer and their tactic.',
+      'Find the writer for 2 points. Add 1 for the right tactic. The writer gets 1 per missed vote.',
     ],
     'What would you change to make this conclusion more accurate?',
   ],
@@ -36,9 +36,9 @@ export const games = {
     10,
     '#95dfc7',
     [
-      'Read your three private tasks. Speak together in person, on a call or in the room chat.',
-      'Mark the tasks you complete. Listen for the tasks other people try.',
-      'Identify one task per classmate for 1 point. Earn 1 for each of your tasks that someone confirms.',
+      'Share a starting view. Carry out three private speaking tasks aloud or in chat. Mark each task you complete.',
+      'Summarise the discussion. Identify one task per classmate and vote for a summary.',
+      'Earn 1 point for each completed task you recognise, each of your tasks others confirm and each summary vote.',
     ],
     'Which phrase helped another speaker join in?',
   ],
@@ -50,11 +50,11 @@ export const games = {
     10,
     '#ffda78',
     [
-      'Take turns adding a sentence to a shared argument. One player has a secret job to weaken it.',
-      'Discuss the argument. Vote for the sentence that seems deliberately weak.',
-      'Earn 2 points for finding the player. They earn 1 for each person they fool.',
+      'Take turns building an argument. A secret player adds a weak link. Vote for the weak sentence.',
+      'Everyone replaces the weak sentence. Choose the most convincing repair.',
+      'Earn 2 for finding the player. They get 1 per person fooled. Everyone earns 1 per repair vote.',
     ],
-    'How could you repair the weakest link in your argument?',
+    'Which repair made the argument stronger, and why?',
   ],
   lexicon: [
     'Lexicon',
@@ -64,9 +64,9 @@ export const games = {
     6,
     '#ffbcd6',
     [
-      'One player gets the correct definition. Everyone else writes a believable alternative.',
-      'Read the anonymous list and pick the real meaning.',
-      'Earn 2 points for a correct guess and 1 for each vote your definition gets.',
+      'One player sees the true definition and writes an example. Others invent meanings to win votes.',
+      'Pick the real meaning. The expert predicts a successful bluff. Then apply the word to a new situation.',
+      'Get 2 for finding the truth and 1 per vote received. Earn 1 for a correct example and 1 for a successful expert prediction.',
     ],
     'Can you use the real meaning in a sentence?',
   ],
@@ -78,9 +78,9 @@ export const games = {
     7,
     '#a9d6ff',
     [
-      'One player secretly chooses a rule. Everyone else tests numbers together in two rounds.',
-      'Use all the examples to choose the rule and predict a new result. The rule keeper predicts which wrong answer will attract votes.',
-      'Earn 2 points for the rule and 2 for the result. The keeper earns 1 per predicted mistake, plus 1 per correct result from the group.',
+      'The keeper chooses a secret rule. Run two experiments. Earn 1 per correct output prediction. The keeper gets 1 per experiment for predicting a chosen input.',
+      'Choose the rule and predict the final output for 2 points each.',
+      'The keeper gets 1 per correct final output from the group and 1 per player who picks the expected wrong rule.',
     ],
     'Which test helped you separate two possible rules?',
   ],
@@ -92,9 +92,9 @@ export const games = {
     12,
     '#ffc19a',
     [
-      'Start with 10 credits and one free source. Bid in secret for extra evidence. Only the highest bidder pays. Ties go to a random top bidder.',
-      'Write an argument using only your sources. Question a classmate’s argument, then improve yours after reading their question.',
-      'Vote for the best use of evidence. Each vote is worth 2 points.',
+      'Start with 10 credits and one source. Bid in four auctions. Use one +2 boost. Only the winner pays their actual bid. Ties are random.',
+      'Use your sources to write an argument. Question a classmate’s draft and revise your own.',
+      'Vote for the best evidence and the biggest improvement. Earn 2 per evidence vote and 1 per improvement vote.',
     ],
     'Was the most expensive source the most useful one?',
   ],
@@ -106,9 +106,9 @@ export const games = {
     8,
     '#88ddd9',
     [
-      'Agree on a plan, then secretly choose how many fish to catch. There are 100 fish at the start.',
-      'If you ask for too many, the game shares the catch in proportion to your requests. The lake recovers a little each season, up to 100 fish.',
-      'Play five seasons or until the lake is empty. Each fish caught earns 1 point. Try to keep at least 80 in the lake as a team.',
+      'Propose a catch limit. Choose privately for five seasons. If requests exceed supply, catches are shared in proportion to requests.',
+      'The lake grows after each catch. Expect a change in season three. Negotiate a new agreement before fishing again.',
+      'Each fish earns 1 point. Keep 80 of the original 100 fish by the end for 10 extra points each. An empty lake ends the round.',
     ],
     'Did your group keep its promises? What would make the agreement fairer?',
   ],
@@ -120,9 +120,9 @@ export const games = {
     6,
     '#d0beff',
     [
-      'Answer a private question on your own. Keep your screen hidden.',
-      'Discuss what influenced you, without reading the exact question aloud. Decide again.',
-      'Compare both versions and see who changed their mind. There is no score or right answer.',
+      'Make a private choice. Predict the number of Yes answers. Discuss your reasons without showing your screen and choose again.',
+      'Compare the wording. Identify the effect, rewrite the information fairly and vote.',
+      'Your opinion is never scored. Get 1 for an exact prediction, 2 for the effect and 1 per rewrite vote.',
     ],
     'What else could explain the differences in a group this small?',
   ],
@@ -134,14 +134,32 @@ export const games = {
     9,
     '#ffb3b1',
     [
-      'Read your private clues about a fictional patient. Each person may request one more clue from a teammate.',
-      'Compare the evidence and send a possible diagnosis. Review the votes, then agree on one answer together.',
-      'Earn 1 point for your first answer and 2 for a correct team decision. Only use these simplified cases for study.',
+      'Compare private clues about a fictional patient. Request a clue and choose a first diagnosis.',
+      'Coordinate which files to open. Select the most useful evidence. The team leader sends the group’s final answer.',
+      'Earn 1 for a correct first answer, 1 for the key clue and 2 for a correct team answer. For study only.',
     ],
     'Which clue best helped you rule out another possibility?',
   ],
 }
+const examples = {
+  smuggle:
+    'If 50 students took part, “50 students completed the course” adds a result the source never gave.',
+  overclaim:
+    'Two classes had different marks. “The teacher caused the difference” ignores other possible reasons.',
+  seminar:
+    'Try connecting two views with “You both agree on the cost, but you disagree about who should pay.”',
+  sabotage:
+    '“One student liked the change, so everyone will” is a weak link. A repair could explain what a larger survey would show.',
+  lexicon:
+    'For a definition of “hypothesis”, try naming the category first. It is an explanation that someone can test.',
+  box: 'Adding 2 and doubling both turn 2 into 4. Testing 3 separates the rules because the answers are 5 and 6.',
+  auction: 'Bid 3 with your boost and your offer counts as 5. If you win, you still have 7 credits.',
+  commons: 'If four players each take 5 fish, 80 remain. At 25% growth, the lake returns to 100.',
+  bias: '“Save £10” and “pay £40 instead of £50” describe the same price. A fair version states the old and new prices.',
+  diagnosis:
+    'Try saying “Both conditions could explain tiredness. What extra detail helps us tell them apart?”',
+}
 export function meta(id) {
   const [name, category, description, min, time, color, steps, discuss] = games[id]
-  return { id, name, category, description, min, time, color, steps, discuss }
+  return { id, example: examples[id], name, category, description, min, time, color, steps, discuss }
 }
