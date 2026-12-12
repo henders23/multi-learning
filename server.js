@@ -13,7 +13,7 @@ function file(path, mime, source) {
 file('', 'text/html; charset=utf-8', 'public/index.html')
 for (const name of ['app.js', 'art.js', 'boards.js']) file(name, 'text/javascript')
 file('style.css', 'text/css')
-for (const f of ['outfit', 'dm-sans'])
+for (const f of ['inter', 'source-serif-4'])
   file(
     f + '.woff2',
     'font/woff2',

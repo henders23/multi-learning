@@ -2,13 +2,9 @@
 const stat = (a, b) => `<div class="metric"><strong>${a}</strong><span>${b}</span></div>`
 const metrics = (...a) => '<div class="metrics">' + a.join('') + '</div>'
 function lake(b) {
-  const dots = Array.from({ length: 20 }, (_, k) => {
-    const x = 20 + (k % 7) * 45 + (k % 2) * 9,
-      y = 21 + Math.floor(k / 7) * 22 + (k % 3) * 3
-    return `<g opacity="${k * 5 < b.stock ? 1 : 0.12}" transform="translate(${x} ${y}) scale(${k % 2 ? -1 : 1} 1)"><path d="M-7 0L-13 -5V5Z" fill="#ff936f"/><ellipse rx="9" ry="5" fill="#ffdf73"/><circle cx="4" r="1" fill="#202032"/></g>`
-  }).join('')
+  const level = b.stock
   return (
-    `<div class="water"><svg viewBox="0 0 325 90" stroke="#202032" stroke-width="1.4" aria-hidden="true">${dots}</svg></div>` +
+    `<div class="water" aria-label="Lake population ${level} out of 100"><div style="width:${level}%"></div><i title="Target 80"></i></div><div class="axis"><span>0</span><span>Target 80</span><span>100</span></div>` +
     metrics(
       stat(b.stock + '/100', 'Fish in lake'),
       stat(b.rate + '%', 'Growth'),
@@ -39,42 +35,39 @@ function plot(b) {
   const points = b.points
     .map(
       (p) =>
-        `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="5.5" fill="#ffcc4e" stroke="#202032" stroke-width="2"><title>${p.x} → ${p.y}</title></circle>`,
+        `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="5.5" fill="#16675d" stroke="white" stroke-width="2"><title>${p.x} → ${p.y}</title></circle>`,
     )
     .join('')
   return (
     `<div class="machine"><span>Input</span><b>→</b><strong>?</strong><b>→</b><span>Output</span></div>` +
     (points
-      ? `<svg class="plot" viewBox="0 0 296 157" aria-label="Test inputs and outputs">${[0, 3, 6, 9, 12].map((n) => `<path d="M${x(n)} 20V135" stroke="#dad9e2"/><text x="${x(n)}" y="150" text-anchor="middle">${n}</text>`).join('')}<path d="M25 14V136M20 119H281" stroke="#242239" fill="none"/><text x="2" y="117">0</text><text x="2" y="17">${limit}</text>${points}</svg>`
+      ? `<svg class="plot" viewBox="0 0 296 157" aria-label="Test inputs and outputs">${[0, 3, 6, 9, 12].map((n) => `<path d="M${x(n)} 20V135" stroke="#dce6e4"/><text x="${x(n)}" y="150" text-anchor="middle">${n}</text>`).join('')}<path d="M25 14V136M20 119H281" stroke="#738584" fill="none"/><text x="2" y="117">0</text><text x="2" y="17">${limit}</text>${points}</svg>`
       : '')
   )
 }
 const guide = {
   smuggle: [
-    'Source desk',
+    'Sources',
     'Check the numbers, the people and the time period. Even a small change can add meaning.',
   ],
-  overclaim: ['Evidence lab', '“Linked to” describes a connection. “Caused” needs stronger evidence.'],
-  seminar: [
-    'Discussion table',
-    'Leave a pause for other speakers. Use a name when you respond to an idea.',
-  ],
+  overclaim: ['Evidence', '“Linked to” describes a connection. “Caused” needs stronger evidence.'],
+  seminar: ['Discussion', 'Leave a pause for other speakers. Use a name when you respond to an idea.'],
   sabotage: [
     'Argument chain',
     'Read the full chain. Would the conclusion still follow if you removed a link?',
   ],
   lexicon: [
-    'Word studio',
+    'Definition guide',
     'A good definition names the group a word belongs to and what makes it different.',
   ],
-  box: ['Test bench', 'Choose inputs that give different answers under two possible rules.'],
+  box: ['Test results', 'Choose inputs that give different answers under two possible rules.'],
   auction: [
-    'Auction house',
+    'Your budget',
     'Strong evidence relates to your claim. An expensive source can still be weak.',
   ],
-  commons: ['Lake watch', 'The team needs at least 80 fish left after season five.'],
+  commons: ['Lake population', 'The team needs at least 80 fish left after season five.'],
   bias: [
-    'Decision lab',
+    'Group decisions',
     'A prediction is a guess about the group. Your own view is never right or wrong.',
   ],
   diagnosis: [
@@ -132,14 +125,6 @@ export function board(r) {
       break
     case 'diagnosis':
       content = metrics(stat(b.clues, 'Private clues'), stat(b.files + '/3', 'Files opened'))
-      break
-    case 'lexicon':
-      content =
-        '<div class="word">' +
-        r.screen.steps
-          .map((v, k) => '<span class="' + (k === r.screen.step ? 'now' : '') + '">' + v + '</span>')
-          .join('→') +
-        '</div>'
       break
   }
   return (

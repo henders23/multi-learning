@@ -42,4 +42,4 @@ Use Node.js 22.12+ or 24. Run `npm ci`, `npm test` and `npm start`. Open http://
 - **server.js** handles room codes, connection recovery, host permissions and broadcasts. **public/** renders the same accessible form controls across games, plus the illustrations and laptop layouts in **public/boards.js** and **public/style.css**.
 - **test/** exercises real WebSocket connections, scoring and all topics at minimum and maximum group sizes. No API keys or persistent storage.
 
-Typefaces are Outfit and DM Sans from Fontsource (SIL Open Font License). Interface icons are from Lucide. Illustrations are original SVG drawings.
+Typefaces are Source Serif 4 and Inter from Fontsource (SIL Open Font License). Interface icons are from Lucide. Illustrations are original SVG drawings.

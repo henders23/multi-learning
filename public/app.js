@@ -12,16 +12,14 @@ const icon = (name, size = 19) =>
   `<svg width="${size}" height="${size}" aria-hidden="true" class="icon"><use href="/icons.svg#${name}"/></svg>`
 const btn = (action, content, style = '', attr = '') =>
   `<button type="button" class="${style}" data-action="${action}" ${attr}>${content}</button>`
-const categories = {
-  'All games': 'grid-2x2',
-  Writing: 'pen-line',
-  Speaking: 'messages-square',
-  Vocabulary: 'book-open',
-  'Critical thinking': 'brain',
-  'Problem solving': 'shapes',
-}
-const rays =
-  '<svg width="44" height="46" class="rays" viewBox="0 0 46 46" aria-hidden="true"><path d="M6 19L7 4M17 24L31 8M24 35L41 30" stroke="#272439" stroke-width="7" stroke-linecap="round"/><path d="M6 18L7 4M17 24L31 8M24 35L41 30" stroke="#ffca47" stroke-width="4" stroke-linecap="round"/></svg>'
+const categories = [
+  'All games',
+  'Writing',
+  'Speaking',
+  'Vocabulary',
+  'Critical thinking',
+  'Problem solving',
+]
 let baseLibrary,
   library,
   room,
@@ -66,17 +64,18 @@ function header() {
   $('nav').innerHTML =
     btn(
       'help',
-      icon('circle-help', 20) + '<span>How to play</span>',
+      icon('circle-help', 17) + '<span>How to play</span>',
       'quiet',
       'aria-label="How to play"',
     ) +
     (room
       ? btn('leave', icon('log-out') + 'Leave', 'outline')
-      : btn('join', icon('door-open', 21) + 'Join a room', 'primary'))
+      : btn('join', 'Join a room' + icon('arrow-right', 17), 'primary'))
 }
 const meta = (g) =>
   `<div class="meta"><span>${icon('users', 17)}${g.min}–6 players</span><span>${icon('clock-3', 16)}${g.time} min / round</span></div>`
-const banner = (g) => `<div class="banner" style="--paint:${g.color}">${art(g.id)}</div>`
+const banner = (g) =>
+  `<div class="banner" style="--paint:${g.color}"><span class="caption">${g.category}</span>${art(g.id)}</div>`
 function cards() {
   const games = library.filter(
     (g) => (category === 'All games' || g.category === category) && (!size || g.min <= size),
@@ -85,7 +84,7 @@ function cards() {
     games
       .map(
         (g) => `<button class="card" data-action="open" data-id="${g.id}">${banner(g)}
- <div class="summary"><div class="title">${g.name}<span>${icon('arrow-right', 21)}</span></div><p>${g.description}</p>${meta(g)}</div></button>`,
+ <div class="summary"><div class="title">${g.name}</div><p>${g.description}</p><div class="footer">${meta(g)}${icon('arrow-right', 19)}</div></div></button>`,
       )
       .join('') ||
     '<div class="panel empty">This category needs at least 3 players. ' +
@@ -98,22 +97,10 @@ function cards() {
 function home() {
   document.body.className = ''
   header()
-  main.innerHTML = `<section class="intro"><h1>Choose a game${rays}</h1><p>Play together on laptops. Choose a game to host or join a friend’s room.</p></section>
- <div class="tools"><label class="size smallcats">${icon('grid-2x2', 18)}<select id="cat" aria-label="Skill">${Object.keys(
-   categories,
- )
-   .map((c) => '<option ' + (category === c ? 'selected' : '') + '>' + c + '</option>')
-   .join('')}</select>${icon('chevron-down', 16)}</label><div class="filters">${Object.entries(
-   categories,
- )
-   .map(([cat, ic]) => btn('filter', icon(ic, 17) + cat, 'filter', 'data-cat="' + cat + '"'))
-   .join('')}</div>
+  main.innerHTML = `<section class="intro"><h1>Game library</h1><p>Choose a game to host a session, or join a room with a four-letter code.</p></section>
+  <div class="tools"><div class="filters" role="group" aria-label="Filter by skill">${categories.map((cat) => btn('filter', cat, 'filter', 'data-cat="' + cat + '"')).join('')}</div>
  <label class="size">${icon('users', 18)}<select id="size" aria-label="Filter by group size"><option value="0">Any group size</option>${[2, 3, 4, 5, 6].map((n) => '<option value="' + n + '" ' + (size === n ? 'selected' : '') + '>' + n + ' players</option>').join('')}</select>${icon('chevron-down', 16)}</label></div>
  <section class="grid" aria-label="Games" aria-live="polite"></section>`
-  $('#cat').onchange = (e) => {
-    category = e.target.value
-    cards()
-  }
   $('#size').onchange = (e) => {
     size = +e.target.value
     cards()
@@ -231,7 +218,7 @@ function sidebar() {
  <div class="panel"><h3 id="count"></h3><div id="players"></div></div>
  <div class="panel chatpanel"><h3>${icon('messages-square')} Room chat</h3><div id="messages" aria-live="polite"></div>
  <form id="chat"><input name="message" aria-label="Chat message" maxlength="360" required placeholder="Message everyone" autocomplete="off"><button class="primary" aria-label="Send message">${icon('send')}</button></form></div>
- ${room.host && room.stage !== 'lobby' && room.stage !== 'end' ? btn('reset', icon('refresh-cw', 16) + 'Stop match', 'quiet wide') : ''}</aside>`
+ ${room.host && room.stage !== 'lobby' && room.stage !== 'end' ? btn('reset', 'Stop match', 'quiet wide') : ''}</aside>`
 }
 function topicsForRound(g, index, topic) {
   if (!room.host || index === 0) return esc(g.topics[topic].title)
@@ -342,7 +329,7 @@ function play(g) {
  <div class="desk" data-game="${room.game}" style="--paint:${g.color}">
  <section class="reference" tabindex="0" aria-label="Reference material"><button class="more" hidden data-action="scroll" type="button">More below ↓</button>${board(room)}${s.cards.map(note).join('')}
  ${!t.custom && ['smuggle', 'overclaim', 'auction', 'sabotage'].includes(g.id) ? '<small>Practice sources and figures are fictional.</small>' : ''}</section>
- <section class="action"><div class="row"><h2>${esc(s.title)}</h2>${room.timer ? '<span id="clock"></span>' : ''}</div><p>${esc(s.help)}</p>
+ <section class="action"><div class="row"><h2>${esc(s.title)}</h2>${room.timer ? `<div class="timer">${icon('clock-3', 15)}<span id="clock"></span></div>` : ''}</div><p>${esc(s.help)}</p>
  ${focus ? `<form id="answer">${s.fields.map(field).join('')}${['commons', 'auction'].includes(room.game) ? '<output id="forecast"></output>' : ''}<button class="primary wide">${esc(s.button)} ${icon('arrow-right')}</button></form>` : waiting(s)}</section></div>`
 }
 function steps(g) {
@@ -433,7 +420,7 @@ function render() {
     }
     clock()
   }
-  $('#count').textContent = 'Players · ' + room.players.length + '/6'
+  $('#count').textContent = 'Players (' + room.players.length + '/6)'
   $('#players').innerHTML = room.players.map(player).join('')
   if ($('#start')) {
     const more = g.min - room.players.length,
@@ -506,7 +493,7 @@ document.onclick = async (e) => {
       return dialog.close()
     case 'filter':
       category = b.dataset.cat
-      $('#cat').value = category
+
       return cards()
     case 'all':
       category = 'All games'

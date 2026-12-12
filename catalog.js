@@ -6,7 +6,7 @@ export const games = {
     'Hide an invented claim in your writing. Can your classmates spot it?',
     3,
     8,
-    '#c7baff',
+    '#357169',
     [
       'Write three sentences using two sources. Invent one detail and mark it in private.',
       'Find the invention in each text. Explain one choice. Then check a reader’s reason against your own sources.',
@@ -20,7 +20,7 @@ export const games = {
     'One writer goes too far with the evidence. Find out who.',
     3,
     7,
-    '#ffae91',
+    '#9a6335',
     [
       'One secret writer gets a tactic for making a claim too strong. Everyone else writes a careful conclusion.',
       'Ask a writer for evidence and defend your own conclusion. Vote for the secret writer and their tactic.',
@@ -34,7 +34,7 @@ export const games = {
     'Complete secret speaking tasks in a group discussion.',
     3,
     10,
-    '#95dfc7',
+    '#556ca1',
     [
       'Share a starting view. Carry out three private speaking tasks aloud or in chat. Mark each task you complete.',
       'Summarise the discussion. Identify one task per classmate and vote for a summary.',
@@ -48,7 +48,7 @@ export const games = {
     'Build an argument together and catch the player trying to weaken it.',
     3,
     10,
-    '#ffda78',
+    '#895769',
     [
       'Take turns building an argument. A secret player adds a weak link. Vote for the weak sentence.',
       'Everyone replaces the weak sentence. Choose the most convincing repair.',
@@ -62,7 +62,7 @@ export const games = {
     'Invent a convincing definition and find the real one.',
     3,
     6,
-    '#ffbcd6',
+    '#427464',
     [
       'One player sees the true definition and writes an example. Others invent meanings to win votes.',
       'Pick the real meaning. The expert predicts a successful bluff. Then apply the word to a new situation.',
@@ -76,7 +76,7 @@ export const games = {
     'Test numbers, compare clues and work out a hidden maths rule.',
     2,
     7,
-    '#a9d6ff',
+    '#455e80',
     [
       'The keeper chooses a secret rule. Run two experiments. Earn 1 per correct output prediction. The keeper gets 1 per experiment for predicting a chosen input.',
       'Choose the rule and predict the final output for 2 points each.',
@@ -90,7 +90,7 @@ export const games = {
     'Bid for sources, then use your winnings to make the best case.',
     3,
     12,
-    '#ffc19a',
+    '#8a693e',
     [
       'Start with 10 credits and one source. Bid in four auctions. Use one +2 boost. Only the winner pays their actual bid. Ties are random.',
       'Use your sources to write an argument. Question a classmate’s draft and revise your own.',
@@ -104,7 +104,7 @@ export const games = {
     'Share a lake for five seasons. Can you earn a living and keep fish in it?',
     2,
     8,
-    '#88ddd9',
+    '#377582',
     [
       'Propose a catch limit. Choose privately for five seasons. If requests exceed supply, catches are shared in proportion to requests.',
       'The lake grows after each catch. Expect a change in season three. Negotiate a new agreement before fishing again.',
@@ -118,7 +118,7 @@ export const games = {
     'Make a quick decision. Discover how different wording affects the group.',
     2,
     6,
-    '#d0beff',
+    '#775991',
     [
       'Make a private choice. Predict the number of Yes answers. Discuss your reasons without showing your screen and choose again.',
       'Compare the wording. Identify the effect, rewrite the information fairly and vote.',
@@ -132,7 +132,7 @@ export const games = {
     'Share patient clues and agree on a diagnosis for a fictional case.',
     2,
     9,
-    '#ffb3b1',
+    '#9a594a',
     [
       'Compare private clues about a fictional patient. Request a clue and choose a first diagnosis.',
       'Coordinate which files to open. Select the most useful evidence. The team leader sends the group’s final answer.',
