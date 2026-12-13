@@ -1,3 +1,16 @@
+// Language support is optional and never reveals the correct answer.
+const starters = {
+  smuggle: 'The source mentions …, but the writer has added …',
+  overclaim: 'The figures suggest …, although we cannot say that …',
+  seminar: 'Could I build on that point? In my experience, …',
+  sabotage: 'This step assumes … A more precise claim would be …',
+  lexicon: 'In this field, the term describes a type of … that …',
+  box: 'If the rule were …, an input of … would produce …',
+  auction: 'Source … supports my claim because … A limitation is …',
+  commons: 'If each of us takes …, how many fish will be left after growth?',
+  bias: 'I focused on … Did your version emphasise something different?',
+  diagnosis: 'Both options explain …, but the clue that separates them is …',
+}
 // Public library metadata. The server adds safe topic titles from the packs.
 export const games = {
   smuggle: [
@@ -161,5 +174,17 @@ const examples = {
 }
 export function meta(id) {
   const [name, category, description, min, time, color, steps, discuss] = games[id]
-  return { id, example: examples[id], name, category, description, min, time, color, steps, discuss }
+  return {
+    id,
+    starter: starters[id],
+    example: examples[id],
+    name,
+    category,
+    description,
+    min,
+    time,
+    color,
+    steps,
+    discuss,
+  }
 }

@@ -1,3 +1,4 @@
+import { startLesson, enrol, lessonAction, lessonView } from './annotations.js'
 import { begin, next, record, plan, chooseTopic } from './match.js'
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
@@ -11,8 +12,20 @@ function file(path, mime, source) {
   assets.set('/' + path, [mime, readFileSync(source || 'public/' + path)])
 }
 file('', 'text/html; charset=utf-8', 'public/index.html')
-for (const name of ['app.js', 'art.js', 'boards.js']) file(name, 'text/javascript')
+for (const name of [
+  'app.js',
+  'art.js',
+  'boards.js',
+  'lessons.js',
+  'seminar.js',
+  'prints.js',
+  'reading.js',
+])
+  file(name, 'text/javascript')
 file('style.css', 'text/css')
+file('lessons.css', 'text/css')
+for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs'])
+  file(f, 'text/javascript', 'node_modules/pdfjs-dist/build/' + f)
 for (const f of ['inter', 'source-serif-4'])
   file(
     f + '.woff2',
@@ -20,7 +33,7 @@ for (const f of ['inter', 'source-serif-4'])
     'node_modules/@fontsource-variable/' + f + '/files/' + f + '-latin-wght-normal.woff2',
   )
 const icons =
-  'users clock-3 arrow-right arrow-left circle-help door-open copy check x grid-2x2 messages-square book-open brain pen-line chevron-down chevron-right lightbulb log-out send trophy settings-2 refresh-cw play link user-plus plus minus eye eye-off audio-lines shapes graduation-cap list-checks'.split(
+  'globe highlighter network presentation chart-column panels-top-left file-search download message-circle notebook-pen library zoom-in zoom-out file-text focus bookmark book-marked share-2 check-check arrow-up-right chevron-right users clock-3 arrow-right arrow-left circle-help door-open copy check x grid-2x2 messages-square book-open brain pen-line chevron-down chevron-right lightbulb log-out send trophy settings-2 refresh-cw play link user-plus plus minus eye eye-off audio-lines shapes graduation-cap list-checks'.split(
     ' ',
   )
 assets.set('/icons.svg', [
@@ -79,6 +92,7 @@ function reset(r) {
   r.scores = []
 }
 function state(r, p) {
+  if (r.lesson) return lessonView(r, p)
   const i = r.players.indexOf(p)
   return {
     custom: roomTopics(r),
@@ -125,7 +139,8 @@ function remove(r, p) {
     return
   }
   if (p === r.host) r.host = r.players.find((q) => q.ws) || r.players[0]
-  reset(r)
+  if (!r.lesson) reset(r)
+  else if (!r.phase && r.lesson === 'circles') r.notes = r.notes.filter((n) => n.uid !== p.uid)
   update(r)
 }
 function run(ws, m) {
@@ -153,12 +168,16 @@ function run(ws, m) {
         let code = makeCode()
         while (rooms.has(code)) code = makeCode()
         r = { code, custom: [], players: [], host: p, seq: 0, round: 0 }
-        config(r, m)
-        reset(r)
+        if (m.lesson) startLesson(r, m)
+        else {
+          config(r, m)
+          reset(r)
+        }
         rooms.set(code, r)
       }
       requireThat(r, 'Room not found. Check the four letters with your host.')
-      requireThat(r.stage === 'lobby', 'A round is running. Ask the host to return to the lobby.')
+      if (r.lesson) enrol(r, p)
+      else requireThat(r.stage === 'lobby', 'A round is running. Ask the host to return to the lobby.')
       requireThat(r.players.length < 6, 'This room is full. Start another group.')
       requireThat(
         !r.players.some((q) => q.name.toLowerCase() === name.toLowerCase()),
@@ -174,6 +193,12 @@ function run(ws, m) {
   const { r, p } = ws.member
   r.last = Date.now()
   if (type === 'leave') return remove(r, p)
+  if (r.lesson) {
+    lessonAction(r, p, m)
+    send(ws, { saved: m.type })
+    update(r)
+    return
+  }
   if (type === 'chat') {
     const message = String(m.message || '').trim()
     requireThat(message && message.length <= 360, 'Use up to 360 characters.')
@@ -237,7 +262,7 @@ const server = createServer((req, res) => {
 const sockets = new WebSocketServer({
   server,
   path: '/play',
-  maxPayload: 16384,
+  maxPayload: 180000,
   verifyClient: ({ req }) =>
     !/(Android|iPhone|iPad|iPod|Mobile|Windows Phone)/i.test(req.headers['user-agent'] || '') &&
     req.headers['sec-ch-ua-mobile'] !== '?1',
@@ -255,7 +280,12 @@ sockets.on('connection', (ws) => {
     }
     if (++count > 24) return ws.close(1008)
     try {
-      run(ws, JSON.parse(buf))
+      const message = JSON.parse(buf)
+      requireThat(
+        buf.length <= 16384 || (!ws.member && message.type === 'create' && message.lesson === 'circles'),
+        'That message is too long.',
+      )
+      run(ws, message)
     } catch (e) {
       send(ws, { error: e.message })
     }

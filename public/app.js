@@ -1,3 +1,4 @@
+import { seminar } from './seminar.js'
 import { board, updateBoard } from './boards.js'
 import { art, logo } from './art.js'
 const $ = (s) => document.querySelector(s)
@@ -36,6 +37,7 @@ const code = new URLSearchParams(location.search).get('room')?.toUpperCase().sli
 const session = () => JSON.parse(sessionStorage.getItem('session') || 'null')
 const nameField = () =>
   `<label>Your name<input name="name" autocomplete="nickname" placeholder="First name or nickname" value="${esc(sessionStorage.getItem('nickname'))}" required maxlength="20" pattern=".*\\S.*"></label>`
+const studio = seminar({ $, main, dialog, notify, popup, nameField, esc, icon, btn, write })
 $('.brand').innerHTML = logo + 'MultiLearning'
 $('.brand').onclick = (e) => {
   e.preventDefault()
@@ -43,6 +45,7 @@ $('.brand').onclick = (e) => {
   else {
     category = 'All games'
     size = 0
+    history.replaceState(null, '', '/')
     home()
   }
 }
@@ -61,6 +64,12 @@ function popup(body) {
   dialog.scrollTop = 0
 }
 function header() {
+  $('.collections')?.remove()
+  if (!room) $('.brand').insertAdjacentHTML('afterend', studio.navigation())
+  if (room?.lesson) {
+    $('nav').innerHTML = studio.controls(room) + btn('leave', icon('log-out', 16) + 'Leave', 'outline')
+    return
+  }
   $('nav').innerHTML =
     btn(
       'help',
@@ -97,7 +106,9 @@ function cards() {
 function home() {
   document.body.className = ''
   header()
-  main.innerHTML = `<section class="intro"><h1>Game library</h1><p>Choose a game to host a session, or join a room with a four-letter code.</p></section>
+  main.innerHTML =
+    studio.collection() +
+    `<section id="gameshelf" class="intro"><h1>Game library</h1><p>Choose a game to host a session, or join a room with a four-letter code.</p></section>
   <div class="tools"><div class="filters" role="group" aria-label="Filter by skill">${categories.map((cat) => btn('filter', cat, 'filter', 'data-cat="' + cat + '"')).join('')}</div>
  <label class="size">${icon('users', 18)}<select id="size" aria-label="Filter by group size"><option value="0">Any group size</option>${[2, 3, 4, 5, 6].map((n) => '<option value="' + n + '" ' + (size === n ? 'selected' : '') + '>' + n + ' players</option>').join('')}</select>${icon('chevron-down', 16)}</label></div>
  <section class="grid" aria-label="Games" aria-live="polite"></section>`
@@ -106,6 +117,7 @@ function home() {
     cards()
   }
   cards()
+  studio.route()
 }
 const options = (values, current) =>
   values
@@ -129,7 +141,7 @@ function topicList(g, sub, t) {
 const rules = (g) => `<ol>${g.steps.map((str) => '<li>' + esc(str) + '</li>').join('')}</ol>`
 function setup(g) {
   selected = g
-  popup(`${banner(g)}<div class="inset"><h2>${g.name}</h2>${meta(g)}${rules(g)}
+  popup(`${banner(g)}<div class="inset"><h2>${g.name}</h2>${meta(g)}${rules(g)}<details class="example"><summary>See a worked example</summary><p>${esc(g.example)}</p></details>
  <form id="create">${nameField()}${topics(g)}<button class="primary wide">Create room ${icon('arrow-right')}</button></form></div>`)
 }
 function material() {
@@ -151,6 +163,7 @@ function join(value = '') {
  <button class="primary wide">Join room ${icon('arrow-right')}</button></form></div>`)
 }
 function help() {
+  if (!room && !location.search.includes('games')) return studio.help()
   const g = room && game(room.game)
   popup(`<div class="inset"><h2>${g ? g.name : 'How to play'}</h2>${
     g
@@ -185,6 +198,7 @@ function connect() {
     if (m.left) {
       sessionStorage.removeItem('session')
       sessionStorage.removeItem('draft')
+      studio.reset()
       room = null
       library = baseLibrary
       lastState = ''
@@ -192,6 +206,7 @@ function connect() {
       history.replaceState(null, '', '/')
       home()
     }
+    if (m.saved) studio.saved(m.saved)
     if (m.error) notify(m.error)
     if (!m.room) return
     const r = m.room
@@ -200,6 +215,12 @@ function connect() {
     if (!room) {
       history.replaceState(null, '', '/?room=' + r.code)
       header()
+    }
+    if (r.lesson) {
+      const first = !room
+      room = r
+      header()
+      return studio.render(r, first)
     }
     library = baseLibrary.map((g) => ({ ...g, topics: [...g.topics, ...(r.custom[g.id] || [])] }))
     if ($('#material') && r.topic !== room?.topic) dialog.close()
@@ -218,6 +239,7 @@ function sidebar() {
  <div class="panel"><h3 id="count"></h3><div id="players"></div></div>
  <div class="panel chatpanel"><h3>${icon('messages-square')} Room chat</h3><div id="messages" aria-live="polite"></div>
  <form id="chat"><input name="message" aria-label="Chat message" maxlength="360" required placeholder="Message everyone" autocomplete="off"><button class="primary" aria-label="Send message">${icon('send')}</button></form></div>
+ ${room.stage !== 'lobby' ? `<details class="support"><summary>Useful language</summary><p>“${esc(game(room.game).starter)}”</p><p>“Could you explain how you reached that answer?”</p></details>` : ''}
  ${room.host && room.stage !== 'lobby' && room.stage !== 'end' ? btn('reset', 'Stop match', 'quiet wide') : ''}</aside>`
 }
 function topicsForRound(g, index, topic) {
@@ -281,7 +303,11 @@ function waiting(s) {
       answers.map(([k, v]) => note([k, Array.isArray(v) ? v.join('\n') || 'None' : v])).join('')
     )
   }
-  return '<div class="saved">' + icon('messages-square') + ' Follow the discussion in room chat.</div>'
+  return (
+    '<div class="saved">' +
+    icon('messages-square') +
+    ' While you wait, check the evidence and follow room chat.</div>'
+  )
 }
 const note = ([title, body]) =>
   '<div class="note"><b>' + esc(title) + '</b><div>' + esc(body) + '</div></div>'
@@ -316,7 +342,7 @@ function results(g) {
  <div class="recap"><section><h3>${icon('trophy')} Match scores</h3>
  <table><thead><tr><th>Player</th>${summary.map((_, k) => '<th>R' + (k + 1) + '</th>').join('')}<th>Total</th></tr></thead><tbody>${scoreRows}</tbody></table></section>
  <section class="points"><h3>Your round · +${players[me].score}</h3>${s.notes.map((n) => '<div>' + esc(n) + '</div>').join('')}</section></div>
- <div class="discuss">${icon('messages-square')} ${esc(s.help)}</div>
+ <div class="discuss">${icon('messages-square')} ${esc(s.help)}</div><p class="debrief">In pairs, explain a classmate’s idea. Ask them what you got right and what you missed.</p>
  ${final ? '<h3>Match highlights</h3>' + summary.map((h, i) => '<div class="highlight"><b>' + (i + 1) + '. ' + esc(h.topic) + '</b><span>' + esc(h.fact) + '</span></div>').join('') : ''}
  <h3>Round review</h3><div class="reviews">${s.cards.map(note).join('')}</div></div>`
 }
@@ -369,7 +395,8 @@ function restoreDraft() {
   if (!$('#answer')) return
   for (const [name, value] of data[2])
     for (const el of document.querySelectorAll('#answer [name="' + name + '"]')) {
-      if (el.matches('[type=checkbox],[type=radio]')) el.checked = el.value === value
+      if (el.matches('[type=checkbox],[type=radio]'))
+        el.checked = data[2].some(([k, v]) => k === name && el.value === v)
       else el.value = value
       if (el.matches('textarea')) el.nextElementSibling.textContent = value.length + ' / ' + el.maxLength
     }
@@ -465,9 +492,11 @@ function confirmAction(title, body, action, label) {
 function leave() {
   confirmAction(
     'Leave this room?',
-    room.stage === 'lobby'
-      ? 'You can join again with the room code.'
-      : 'Everyone will return to the lobby and the match scores will be cleared.',
+    room.lesson
+      ? 'Download your work first. Your shared notes stay with the group. If you are the last person to leave, the room will close.'
+      : room.stage === 'lobby'
+        ? 'You can join again with the room code.'
+        : 'Everyone will return to the lobby and the match scores will be cleared.',
     'exit',
     'Leave room',
   )
@@ -629,6 +658,7 @@ async function boot() {
   baseLibrary = library = await fetch('/library').then((r) => r.json())
   home()
   connect()
+  if (!code && !session() && !narrow.matches) studio.deepLink()
   if (code && session()?.code !== code) {
     if (!narrow.matches) join(code)
     else
@@ -653,8 +683,8 @@ function guard() {
   $('#laptop').hidden = !locked
   $('#laptop h2').textContent = mobile ? 'Please use a laptop' : 'Make your window wider'
   $('#laptop p').textContent = mobile
-    ? 'Open this page on your laptop to host or join a game. Each player needs their own laptop.'
-    : 'Expand your browser window to at least 980 pixels to see the game board, your answers and the group chat together.'
+    ? 'Open MultiLearning on a laptop to join a lesson or game. Each person needs their own screen.'
+    : 'Expand your browser window to at least 980 pixels to see your material and your group’s contributions together.'
 }
 narrow.addEventListener('change', guard)
 guard()

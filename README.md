@@ -1,8 +1,33 @@
 # MultiLearning
 
-Ten real-time group games for university students at English level B2 and above. No accounts, AI services or external classroom tools are required.
+Academic reading circles, five interactive lesson prototypes and ten real-time group games for university students at English level B2 and above. No accounts, AI services or external classroom tools are required.
 
-## Run a session
+[Open MultiLearning](https://multi-learning.onrender.com/) · [Read the student walkthrough](STUDENT-REVIEW.md)
+
+## Run a collaborative lesson
+
+Use one laptop per person and one room for each group of up to five. Choose an activity to see the steps. Start with a nickname and use the Room button to copy the invite link. You can explore alone. Peer tasks, including reconstructing another person's lecture, need classmates.
+
+| Workspace | What to do |
+| --- | --- |
+| [Circles](https://multi-learning.onrender.com/?lesson=circles) | Read independently, reveal five roles on a shared canvas, present, discuss, synthesise and reflect. |
+| [SlideLab](https://multi-learning.onrender.com/?lesson=slides) | Pin questions and predictions to three slides about urban heat. Compare activity by slide. |
+| [Argument Atlas](https://multi-learning.onrender.com/?lesson=atlas) | Link evidence to a claim, then trace connections on the argument map. |
+| [Data Detective](https://multi-learning.onrender.com/?lesson=data) | Annotate an interactive bar chart and examine how survey location affects interpretation. |
+| [The Missing Lecture](https://multi-learning.onrender.com/?lesson=missing) | Explain complementary sections to a partner, rebuild gaps and compare with the original. |
+| [Research Review](https://multi-learning.onrender.com/?lesson=review) | Review an invented study and vote on the editorial board. |
+
+Circles takes a sample, pasted text, TXT or a PDF with selectable text. PDF.js extracts text from up to 30 pages in the browser. Only the approved text and title are sent. Check the reading order and paragraph breaks before sharing. Limit the extract to 40,000 characters and 160 paragraphs. File import accepts up to 12 MB. Layout, figures, scans and PowerPoint files are outside this text workflow. The five other lessons use fixed fictional materials.
+
+1. Select words in one paragraph or press + beside its heading. Add a note, then mark yourself ready. The host sees readiness and decides when to move the group forward.
+2. In Circles each person starts with a different role. Switch to another free role during preparation if needed. The host's reveal shares saved notes and closes the room to new members. Each author retains editing rights. Other lessons share notes immediately.
+3. Use the second tab to compare contributions. Open a note to follow its source, agree, extend, question or challenge. Present your own note to bring the group to the same passage. The Leader and host can also present others' notes.
+4. In Summary, explain a peer's note and share the writing. Saved sections are visible to everyone. Concurrent changes to the same section require a review before resubmitting. Reflections in Circles are private.
+5. Download an offline HTML record on each laptop before leaving. It contains the visible reading, notes, replies, explanations, summary and your saved reflection. Keep it private if appropriate. Rooms live in memory, close when everyone explicitly leaves and expire after three hours of inactivity. Restarts and free service sleep clear all rooms. Only use material you have permission to share. Do not use personal or confidential data.
+
+The shared engine in **annotations.js** checks authorship, visibility, role membership, text ranges, stage changes, links, replies and summary revisions on the server. The shared client in **public/seminar.js** renders its view for each participant. **public/lessons.js** defines the activity and role instructions. **content/readings.js** stays on the server to preserve the Missing Lecture information gap.
+
+## Run a game
 
 1. Use one laptop per person in groups of 2–6. The board requires a browser window at least 980 CSS pixels wide. Mobile browsers see a laptop notice. Desktop browsers also work because they cannot reliably be distinguished from laptops. One player hosts. Keep private screens off the projector.
 2. Filter by skill or group size. Pick a game, enter a nickname and select a subject and topic. Create a room.
@@ -33,7 +58,7 @@ Rooms, chat, scores and added topics live in one server process. A restart, a ne
 
 ## Development
 
-Use Node.js 22.12+ or 24. Run `npm ci`, `npm test` and `npm start`. Open http://localhost:3000 in separate browser contexts. For hosting, use a single Node web service with WebSocket support, build command `npm ci && npm test` and start command `npm start`. The server uses the provided PORT. GET /health returns 200.
+Use Node.js 22.13+ or 24. Run `npm ci`, `npm test` and `npm start`. Open http://localhost:3000 in separate browser contexts. For hosting, use a single Node web service with WebSocket support, build command `npm ci && npm test` and start command `npm start`. The server uses the provided PORT. GET /health returns 200.
 
 - **catalog.js** holds game names, instructions, skills, timing, minimum groups and discussion prompts.
 - **content/** holds shared study rows (subject, question, five sources), vocabulary rows (subject, term, definition) and subject-specific scenarios. Each Black Box rule list corresponds in order to the functions in engine.js. The first diagnosis option is the case answer. The engine shuffles it for each room.

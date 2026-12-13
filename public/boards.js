@@ -58,21 +58,21 @@ const guide = {
   ],
   lexicon: [
     'Definition guide',
-    'A good definition names the group a word belongs to and what makes it different.',
+    'A good definition names a category and a difference. For example, a triangle is a shape with three sides.',
   ],
-  box: ['Test results', 'Choose inputs that give different answers under two possible rules.'],
-  auction: [
-    'Your budget',
-    'Strong evidence relates to your claim. An expensive source can still be weak.',
+  box: [
+    'Test results',
+    'Try an input that separates two rules. Adding 2 and doubling both give 4 for an input of 2.',
   ],
+  auction: ['Your budget', 'Bid 0 to pass. A bid of 3 with a boost counts as 5. If you win, you pay 3.'],
   commons: ['Lake population', 'The team needs at least 80 fish left after season five.'],
   bias: [
     'Group decisions',
-    'A prediction is a guess about the group. Your own view is never right or wrong.',
+    'Predict the total number of Yes answers, including your own if you chose Yes. Your opinion is never scored.',
   ],
   diagnosis: [
     'Case file',
-    'Explain which clue supports your answer and which alternative it makes less likely.',
+    'This is a fictional case for study. Share one clue and ask which alternative it makes less likely.',
   ],
 }
 export function board(r) {
