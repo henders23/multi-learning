@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f1e7" />
+    <title>Test mode · MultiLearning</title>
+    <link rel="stylesheet" href="/bench.css" />
+    <link rel="icon" href="/logo.svg" />
+    <script type="module" src="/bench.js"></script>
+  </head>
+  <body>
+    <header class="bench-bar">
+      <div class="bench-brand"><a href="/">MultiLearning</a><span>Test mode</span></div>
+      <form id="setup">
+        <label>Game<select name="game" id="game"></select></label>
+        <label>Topic<select name="topic" id="topic"></select></label>
+        <label>Players<select name="players" id="players"></select></label>
+        <button class="primary">Start test room</button>
+      </form>
+    </header>
+    <section class="bench-status" aria-live="polite">
+      <div class="where">
+        <p id="summary">Choose a game and start a test room. Each screen below is a real player.</p>
+        <ol id="stages" aria-label="Stages"></ol>
+      </div>
+      <div class="actions">
+        <button type="button" id="fill-all" disabled>Fill in for everyone waiting</button>
+        <button type="button" id="fill-others" hidden>Fill in for the others</button>
+        <button type="button" id="advance" class="primary" disabled>Start game</button>
+      </div>
+    </section>
+    <nav id="views" aria-label="Screens"></nav>
+    <main id="seats"></main>
+    <p class="bench-help">
+      The first seat is the host. In games the host also plays, so this is the tutor’s screen when
+      the tutor runs the room. Fill-in answers are random practice answers. Rooms close when you
+      restart or leave this page.
+    </p>
+  </body>
+</html>

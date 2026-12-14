@@ -42,4 +42,4 @@ const plates = {
 }
 export const art = (id) =>
   `<svg aria-hidden="true" class="art" viewBox="0 0 112 80" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">${plates[id]}</svg>`
-export const logo = `<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" fill="#135c53"><path d="M2 6 16.6 13.2V32L2 24.7Z"/><path d="M34 6 19.4 13.2V32L34 24.7Z"/><path d="M8 5 18 0 28 5 18 10Z" fill="#66968b"/></svg>`
+export const logo = `<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" fill="#1d1b17"><path d="M2 6 16.6 13.2V32L2 24.7Z"/><path d="M34 6 19.4 13.2V32L34 24.7Z"/><path d="M8 5 18 0 28 5 18 10Z" fill="#b4532a"/></svg>`

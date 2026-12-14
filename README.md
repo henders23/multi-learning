@@ -27,6 +27,17 @@ Circles takes a sample, pasted text, TXT or a PDF with selectable text. PDF.js e
 
 The shared engine in **annotations.js** checks authorship, visibility, role membership, text ranges, stage changes, links, replies and summary revisions on the server. The shared client in **public/seminar.js** renders its view for each participant. **public/lessons.js** defines the activity and role instructions. **content/readings.js** stays on the server to preserve the Missing Lecture information gap.
 
+## Test a game on your own
+
+Open [/test](https://multi-learning.onrender.com/test), or choose **Test this game on your own** in a game’s setup window. Test mode runs a real room with a host seat and up to five student seats side by side in one browser window. Each screen is the full client, so you see exactly what each person sees at every stage.
+
+- **Fill in** answers for one seat, or use **Fill in for everyone waiting** to move on in one click. Fill-in answers are random but valid practice answers.
+- **Focus** on one seat to play it yourself, then use **Fill in for the others** to complete the step.
+- **Start game** and **Start round** act for the host. The stage strip shows where the room is.
+- In games the host also plays, so the host seat shows the tutor’s screen when the tutor runs the room.
+
+To edit locally, run `npm run dev`. Client files in `public/` are read on each request, so reload the page to see a change. The server restarts when server code changes, which closes open rooms; press **Start test room** again.
+
 ## Run a game
 
 1. Use one laptop per person in groups of 2–6. The board requires a browser window at least 980 CSS pixels wide. Mobile browsers see a laptop notice. Desktop browsers also work because they cannot reliably be distinguished from laptops. One player hosts. Keep private screens off the projector.

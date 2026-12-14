@@ -5,26 +5,37 @@
   font-display: swap;
 }
 @font-face {
-  font-family: Source;
-  src: url(/source-serif-4.woff2);
-  font-weight: 200 900;
+  font-family: Fraunces;
+  src: url(/fraunces-normal.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url(/fraunces-italic.woff2);
+  font-weight: 100 900;
+  font-style: italic;
   font-display: swap;
 }
 :root {
-  --page: #f7f8f7;
-  --paper: #fff;
-  --ink: #15262f;
-  --text: #374854;
-  --muted: #596970;
-  --line: #dce3e2;
-  --soft: #edf1f0;
-  --accent: #105e54;
-  --deep: #0c483f;
-  --pale: #e8f3ef;
-  --tint: #f3f7f6;
-  --serif: Source, Georgia, serif;
-  --shadow: 0 1px 2px #142f2b05;
-  --radius: 12px;
+  /* Seminar Room: cream paper, warm ink, terracotta accent */
+  --page: #f6f1e7;
+  --paper: #fffcf5;
+  --ink: #1d1b17;
+  --text: #3d382f;
+  --muted: #5e574b;
+  --line: #d6cdbb;
+  --rule: #1d1b17;
+  --soft: #efe8da;
+  --accent: #b4532a;
+  --deep: #8e3f1e;
+  --pale: #f7e6da;
+  --tint: #f9f4ea;
+  --ok: #2f6b4f;
+  --water: #2f5f73;
+  --serif: Fraunces, Georgia, serif;
+  --shadow: none;
+  --radius: 4px;
 }
 * {
   box-sizing: border-box;
@@ -64,7 +75,7 @@ button {
   justify-content: center;
   background: none;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 999px;
   gap: 9px;
   padding: 10px 16px;
   font-size: 14px;
@@ -84,7 +95,7 @@ button:disabled {
   display: none !important;
 }
 :focus-visible {
-  outline: 3px solid #33897b;
+  outline: 3px solid #8d4d2f;
   outline-offset: 3px;
 }
 main:focus {
@@ -111,9 +122,10 @@ h1,
 h2,
 .title {
   font-family: var(--serif);
-  line-height: 1.16;
-  letter-spacing: -0.033em;
-  font-weight: 540;
+  font-optical-sizing: auto;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 560;
 }
 h1 {
   font-size: clamp(44px, 4vw, 56px);
@@ -149,13 +161,13 @@ small,
 }
 .outline,
 .size {
-  background: var(--paper);
-  border: 1px solid #ccd6d4;
+  background: transparent;
+  border: 1px solid var(--rule);
 }
 .outline:hover:enabled,
 .size:hover {
-  border-color: #90a49f;
-  background: var(--tint);
+  border-color: var(--rule);
+  background: var(--soft);
 }
 .quiet {
   color: var(--text);
@@ -176,8 +188,8 @@ main.wrap {
   padding-bottom: 65px;
 }
 header {
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  background: var(--page);
+  border-bottom: 1px solid var(--rule);
 }
 .bar,
 nav,
@@ -222,9 +234,8 @@ h3,
   height: 74px;
 }
 .brand {
-  font-size: 22px;
-  letter-spacing: -0.055em;
-  font-weight: 660;
+  font: 700 23px/1 var(--serif);
+  letter-spacing: -0.03em;
   text-decoration: none;
   gap: 10px;
 }
@@ -245,7 +256,7 @@ nav .primary {
 }
 .tools {
   gap: 12px;
-  border-bottom: 1px solid #d7dedc;
+  border-bottom: 1px solid #e3ddd2;
   margin-bottom: 26px;
 }
 .filters {
@@ -263,7 +274,7 @@ nav .primary {
 }
 .filter:hover,
 .filter[aria-pressed='true'] {
-  color: var(--accent);
+  color: var(--ink);
 }
 .filter[aria-pressed='true'] {
   font-weight: 650;
@@ -273,11 +284,11 @@ nav .primary {
   position: absolute;
   inset: auto 0 -1px;
   height: 2px;
-  background: var(--accent);
+  background: var(--rule);
 }
 .size {
   position: relative;
-  border-radius: 7px;
+  border-radius: var(--radius);
   margin-bottom: 6px;
 }
 .size .icon {
@@ -322,8 +333,8 @@ nav .primary {
   min-height: 228px;
 }
 .card:hover {
-  border-color: #98b7b0;
-  box-shadow: 0 4px 15px #173f380b;
+  border-color: var(--rule);
+  box-shadow: 0 4px 15px #4123150b;
 }
 .card:hover .footer > .icon,
 .card:hover .title {
@@ -372,14 +383,14 @@ nav .primary {
   font-weight: 400;
   font-size: 15px;
   line-height: 1.52;
-  color: #485760;
+  color: #5e574a;
   margin: 0 0 20px;
 }
 .footer {
   margin-top: auto;
   min-height: 55px;
   border-top: 1px solid var(--soft);
-  color: #52635f;
+  color: #655e50;
 }
 .footer > .icon {
   transition: transform 0.18s;
@@ -410,22 +421,22 @@ dialog {
   width: min(605px, 92%);
   max-height: 94dvh;
   color: var(--ink);
-  background: white;
-  border-radius: 15px;
-  box-shadow: 0 25px 80px #071b2038;
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: 0 25px 80px #21100638;
   border: 0;
   padding: 0;
   overflow: auto;
 }
 dialog::backdrop {
-  background: #15263168;
+  background: #27241f68;
   backdrop-filter: blur(3px);
 }
 .close {
   position: absolute;
   top: 14px;
   right: 14px;
-  border-radius: 6px;
+  border-radius: var(--radius);
   color: var(--muted);
   padding: 6px;
 }
@@ -521,9 +532,9 @@ textarea {
   min-height: 43px;
   width: 100%;
   min-width: 0;
-  border-radius: 7px;
-  border: 1px solid #becbc9;
-  background: white;
+  border-radius: 3px;
+  border: 1px solid #c9bfab;
+  background: #fffdf8;
   font-weight: 400;
   font-size: 15px;
   padding: 9px 12px;
@@ -531,13 +542,13 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #68777b;
+  color: #7f7664;
 }
 input:not([type='checkbox'], [type='radio']):focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent);
-  outline: 3px solid #135c531a;
+  outline: 3px solid #5a2b151a;
   outline-offset: 0;
 }
 textarea {
@@ -558,17 +569,17 @@ input:is([type='checkbox'], [type='radio']) {
   cursor: pointer;
 }
 .choice {
-  border: 1px solid #d1dbda;
+  border: 1px solid #dfd9cd;
   padding: 12px 14px;
-  border-radius: 7px;
+  border-radius: 3px;
   line-height: 1.45;
   margin-bottom: 8px;
   font-size: 15px;
   overflow-wrap: anywhere;
 }
 .choice:hover {
-  background: #f8faf9;
-  border-color: #98afa9;
+  background: #fcfaf6;
+  border-color: #b8aa8f;
 }
 .choice:has(:checked) {
   background: var(--pale);
@@ -602,8 +613,8 @@ details label {
   transform: translateX(-50%);
   padding: 13px 20px;
   color: white;
-  background: #1f3338;
-  border-radius: 8px;
+  background: #312d26;
+  border-radius: var(--radius);
   z-index: 5;
   width: max-content;
   max-width: 90%;
@@ -643,15 +654,15 @@ details label {
   gap: 16px;
 }
 .roomtitle h1 {
-  font-size: 34px;
+  font-size: 36px;
 }
 .pill {
   background: var(--soft);
   font-size: 13px;
   line-height: 1.5;
-  color: #445956;
+  color: #585245;
   font-weight: 560;
-  border-radius: 5px;
+  border-radius: 0;
   padding: 4px 10px;
   white-space: nowrap;
 }
@@ -667,7 +678,7 @@ details label {
 }
 .brief {
   border-right: 1px solid var(--line);
-  background: #fbfcfb;
+  background: #fdfcfa;
 }
 .brief .banner {
   display: flex;
@@ -779,7 +790,7 @@ aside .panel {
   flex: none;
   font-weight: 580;
   color: var(--deep);
-  background: #deebe6;
+  background: #eae6df;
   border-radius: 50%;
 }
 .a1,
@@ -805,7 +816,7 @@ aside .panel {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #31856a;
+  background: var(--ok);
   flex: none;
 }
 .mini {
@@ -876,7 +887,7 @@ h3 .icon {
 }
 .steps {
   margin-left: auto;
-  gap: 14px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 .steps span {
@@ -885,20 +896,18 @@ h3 .icon {
   font-weight: 480;
   color: var(--muted);
   white-space: nowrap;
-}
-.steps span + span:before {
-  content: '';
-  height: 1px;
-  width: 18px;
-  background: #bfcdca;
-  margin-right: 7px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
 }
 .steps .done {
-  color: #347267;
+  color: var(--ink);
+  border-color: var(--rule);
 }
 .steps .current {
-  font-weight: 690;
-  color: var(--accent);
+  font-weight: 600;
+  color: var(--page);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 .stripe {
   display: flex;
@@ -931,7 +940,7 @@ h3 .icon {
   grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
   min-height: calc(100vh - 278px);
   align-items: start;
-  background: linear-gradient(to right, #f2f6f5 43%, white 43%);
+  background: linear-gradient(to right, var(--tint) 43%, var(--paper) 43%);
 }
 .reference,
 .action {
@@ -946,7 +955,7 @@ h3 .icon {
   max-height: max(385px, calc(100vh - 278px));
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: #b7c7c4 transparent;
+  scrollbar-color: #cdc4b1 transparent;
 }
 .reference:focus-visible {
   outline-offset: -3px;
@@ -960,8 +969,8 @@ h3 .icon {
   top: 0;
   z-index: 1;
   font-size: 12px;
-  border: 1px solid #c7d8d4;
-  background: #fff;
+  border: 1px solid #dad3c5;
+  background: var(--paper);
   color: var(--accent);
   padding: 4px 8px;
   margin: -3px 0 6px 5px;
@@ -974,16 +983,14 @@ h3 .icon {
   font-size: 15px;
   line-height: 1.55;
   margin-top: 9px;
-  color: #40525a;
+  color: #565044;
 }
 .row {
   gap: 12px;
 }
 .action h2 {
-  font:
-    610 21px/1.3 Inter,
-    sans-serif;
-  letter-spacing: -0.035em;
+  font: 560 25px/1.2 var(--serif);
+  letter-spacing: -0.025em;
 }
 .timer {
   font-size: 14px;
@@ -994,8 +1001,8 @@ h3 .icon {
   gap: 6px;
 }
 .note {
-  background: #f5f7f7;
-  border-radius: 8px;
+  background: #faf7f2;
+  border-radius: var(--radius);
   margin: 14px 0;
   padding: 14px 16px;
   white-space: pre-wrap;
@@ -1003,7 +1010,7 @@ h3 .icon {
   color: var(--text);
 }
 .reference .note {
-  background: white;
+  background: var(--paper);
   border: 1px solid var(--line);
 }
 .note b {
@@ -1056,7 +1063,7 @@ fieldset:has(input[name='fake']) .choice {
   background: var(--pale);
   color: var(--deep);
   font-weight: 520;
-  border-radius: 7px;
+  border-radius: var(--radius);
 }
 #forecast {
   margin: 0;
@@ -1072,13 +1079,13 @@ fieldset:has(input[name='fake']) .choice {
   margin-top: 15px;
   border: 1px solid var(--line);
   background: var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .metric {
   flex: 1;
   text-align: center;
-  background: white;
+  background: var(--paper);
   padding: 11px 3px;
   font-variant-numeric: tabular-nums;
 }
@@ -1094,14 +1101,14 @@ fieldset:has(input[name='fake']) .choice {
 }
 .water {
   position: relative;
-  background: #d7e4e1;
+  background: #e5e0d6;
   border-radius: 3px;
   margin-top: 20px;
 }
 .water div {
   height: 13px;
   border-radius: 3px;
-  background: #357e79;
+  background: var(--water);
 }
 .water i {
   position: absolute;
@@ -1135,7 +1142,7 @@ fieldset:has(input[name='fake']) .choice {
 .seasons progress {
   flex: 1;
   width: 30%;
-  accent-color: #31776b;
+  accent-color: var(--water);
 }
 .machine {
   gap: 15px;
@@ -1146,18 +1153,18 @@ fieldset:has(input[name='fake']) .choice {
 }
 .machine strong {
   color: var(--accent);
-  background: #deebe7;
-  border-radius: 5px;
+  background: #eae6df;
+  border-radius: var(--radius);
   padding: 3px 20px;
   font-size: 21px;
 }
 .plot {
   display: block;
   width: 100%;
-  background: white;
+  background: var(--paper);
   border: 1px solid var(--line);
   padding: 10px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-size: 11px;
 }
 .links {
@@ -1167,14 +1174,14 @@ fieldset:has(input[name='fake']) .choice {
 .links span {
   flex: 1;
   height: 1px;
-  background: #9cb6b0;
+  background: #bcaf96;
 }
 .links b {
   min-width: 32px;
   padding: 6px;
-  border-radius: 5px;
-  background: white;
-  border: 1px solid #c3d2cf;
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid #d6cebf;
   font-size: 14px;
   text-align: center;
   font-weight: 570;
@@ -1196,7 +1203,7 @@ fieldset:has(input[name='fake']) .choice {
 .chips i {
   flex: 1;
   height: 6px;
-  background: #d3dddb;
+  background: #e1dbcf;
   border-radius: 2px;
 }
 .chips .coin {
@@ -1250,7 +1257,7 @@ fieldset:has(input[name='fake']) .choice {
 .points,
 .upcoming {
   background: var(--tint);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 18px;
   overflow-wrap: anywhere;
   font-size: 14px;
@@ -1268,7 +1275,7 @@ fieldset:has(input[name='fake']) .choice {
   padding: 15px 18px;
   background: var(--pale);
   color: var(--deep);
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-weight: 500;
 }
 .highlight {
@@ -1328,10 +1335,6 @@ fieldset:has(input[name='fake']) .choice {
   }
   .steps {
     gap: 9px;
-  }
-  .steps span + span:before {
-    width: 12px;
-    margin-right: 3px;
   }
   .meta {
     gap: 13px;
@@ -1407,7 +1410,7 @@ fieldset:has(input[name='fake']) .choice {
   padding: 10px 14px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius);
 }
 .support p,
 .debrief {
@@ -1421,4 +1424,16 @@ fieldset:has(input[name='fake']) .choice {
   .metric strong {
     font-size: 16px;
   }
+}
+.testlink {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.testlink:hover {
+  color: var(--ink);
 }

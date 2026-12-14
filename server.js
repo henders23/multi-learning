@@ -8,10 +8,13 @@ import { logo } from './public/art.js'
 import { pack, addMaterial, roomTopics, library, submit, view, active } from './engine.js'
 
 const assets = new Map()
-function file(path, mime, source) {
-  assets.set('/' + path, [mime, readFileSync(source || 'public/' + path)])
+// With DEV=1 (npm run dev) client files are read on each request, so edits show on reload.
+const dev = process.env.DEV === '1'
+function file(path, mime, source = 'public/' + path) {
+  assets.set('/' + path, [mime, dev ? () => readFileSync(source) : readFileSync(source)])
 }
 file('', 'text/html; charset=utf-8', 'public/index.html')
+file('test', 'text/html; charset=utf-8', 'public/bench.html')
 for (const name of [
   'app.js',
   'art.js',
@@ -20,17 +23,20 @@ for (const name of [
   'seminar.js',
   'prints.js',
   'reading.js',
+  'bench.js',
 ])
   file(name, 'text/javascript')
 file('style.css', 'text/css')
 file('lessons.css', 'text/css')
+file('bench.css', 'text/css')
 for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs'])
   file(f, 'text/javascript', 'node_modules/pdfjs-dist/build/' + f)
-for (const f of ['inter', 'source-serif-4'])
+file('inter.woff2', 'font/woff2', 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+for (const style of ['normal', 'italic'])
   file(
-    f + '.woff2',
+    'fraunces-' + style + '.woff2',
     'font/woff2',
-    'node_modules/@fontsource-variable/' + f + '/files/' + f + '-latin-wght-normal.woff2',
+    'node_modules/@fontsource-variable/fraunces/files/fraunces-latin-standard-' + style + '.woff2',
   )
 const icons =
   'globe highlighter network presentation chart-column panels-top-left file-search download message-circle notebook-pen library zoom-in zoom-out file-text focus bookmark book-marked share-2 check-check arrow-up-right chevron-right users clock-3 arrow-right arrow-left circle-help door-open copy check x grid-2x2 messages-square book-open brain pen-line chevron-down chevron-right lightbulb log-out send trophy settings-2 refresh-cw play link user-plus plus minus eye eye-off audio-lines shapes graduation-cap list-checks'.split(
@@ -255,9 +261,9 @@ const server = createServer((req, res) => {
     'Cache-Control': 'no-cache',
     'X-Content-Type-Options': 'nosniff',
     'Content-Security-Policy':
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' wss:; frame-ancestors 'self'; base-uri 'none'; form-action 'self'",
   })
-  res.end(asset[1])
+  res.end(typeof asset[1] === 'function' ? asset[1]() : asset[1])
 })
 const sockets = new WebSocketServer({
   server,

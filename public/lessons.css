@@ -49,9 +49,9 @@
   overflow: hidden;
   margin-top: 32px;
   padding: 34px 4%;
-  background: linear-gradient(115deg, #103c37, #104b46 75%, #103c39);
+  background: var(--ink);
   color: #fffdf4;
-  border-radius: 16px;
+  border-radius: var(--radius);
 }
 .feature > div {
   width: 51%;
@@ -65,7 +65,7 @@
   color: var(--tone, var(--accent));
 }
 .feature .overline {
-  color: #b9e0d6;
+  color: #e2c7b7;
 }
 .feature h1 {
   font-size: clamp(52px, 5vw, 74px);
@@ -75,18 +75,18 @@
 .feature p {
   font-size: 16px;
   max-width: 435px;
-  color: #e1f0e9;
+  color: #f1e6e0;
   line-height: 1.55;
 }
 .feature button {
   background: #f9faf2;
-  color: #0a433d;
+  color: #3e1e0f;
   margin-top: 24px;
   gap: 24px;
   font-weight: 620;
 }
 .feature button:hover {
-  background: #d6eee1;
+  background: #efded5;
 }
 .feature .orbits {
   position: absolute;
@@ -122,13 +122,13 @@
   align-items: stretch;
   gap: 0;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: white;
+  border-radius: var(--radius);
+  background: var(--paper);
   text-align: left;
 }
 .lesson-tile:hover {
   border-color: var(--tone);
-  box-shadow: 0 6px 20px #224e4610;
+  box-shadow: 0 6px 20px #502f2010;
 }
 .illustration {
   height: 124px;
@@ -193,7 +193,7 @@
 .gap,
 .reflect {
   padding: 14px 18px;
-  border-radius: 9px;
+  border-radius: var(--radius);
   background: var(--wash);
 }
 .sample small,
@@ -294,10 +294,10 @@ dialog .example + #create {
 .worktabs {
   justify-content: space-between;
   padding: 0 17px;
-  background: white;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-bottom: none;
-  border-radius: 12px 12px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
 }
 .worktabs > div {
   gap: 6px;
@@ -346,9 +346,9 @@ dialog .example + #create {
   min-height: 0;
   flex: 1;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--paper);
   overflow: hidden;
-  border-radius: 0 0 12px 12px;
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 .reading-space {
   display: grid;
@@ -361,7 +361,7 @@ dialog .example + #create {
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #bdccc9 transparent;
+  scrollbar-color: #d1c9b8 transparent;
 }
 .doc,
 .summary-sheet {
@@ -392,7 +392,7 @@ dialog .example + #create {
 }
 .studio .pin {
   padding: 5px;
-  border: 1px solid #cadbd7;
+  border: 1px solid #dcd6c9;
   color: var(--tone);
 }
 .studio .pin:hover {
@@ -400,7 +400,7 @@ dialog .example + #create {
 }
 .passage {
   font: 400 clamp(18px, 1.42vw, 22px)/1.64 var(--serif);
-  color: #21343a;
+  color: #332f28;
   white-space: pre-line;
 }
 .passage::selection {
@@ -408,7 +408,7 @@ dialog .example + #create {
 }
 .passage mark {
   cursor: pointer;
-  background: color-mix(in srgb, var(--tag) 14%, white);
+  background: color-mix(in srgb, var(--tag) 14%, var(--paper));
   border-bottom: 2px solid var(--tag);
   color: inherit;
 }
@@ -418,15 +418,15 @@ dialog .example + #create {
 }
 .feed {
   border-left: 1px solid var(--line);
-  background: #fafbfa;
+  background: #fdfbf8;
   padding: 18px;
 }
 .assignment,
 .thread {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--paper);
   padding: 17px;
-  border-radius: 10px;
+  border-radius: var(--radius);
 }
 .assignment p,
 .thread p,
@@ -458,9 +458,9 @@ dialog .example + #create {
   display: inline-flex;
   gap: 6px;
   padding: 5px 8px;
-  border-radius: 5px;
+  border-radius: var(--radius);
   color: var(--tag);
-  background: color-mix(in srgb, var(--tag) 9%, white);
+  background: color-mix(in srgb, var(--tag) 9%, var(--paper));
   font-size: 12px;
   font-weight: 630;
   line-height: 1.35;
@@ -532,7 +532,7 @@ dialog .example + #create {
 blockquote {
   max-height: 128px;
   overflow: auto;
-  border-left: 3px solid #8aaba1;
+  border-left: 3px solid #b1a284;
   padding: 4px 14px;
   margin: 18px 0;
   font: 18px/1.52 var(--serif);
@@ -550,7 +550,7 @@ blockquote {
 .response {
   font-size: 14px;
   background: var(--tint);
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 10px 14px;
   margin: 6px 0;
 }
@@ -564,7 +564,7 @@ blockquote {
   padding: 10px 14px;
   background: #f1edf8;
   color: #58417a;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 .diagram span {
   font-size: 14px;
@@ -572,7 +572,7 @@ blockquote {
 .spotlight {
   outline: 2px solid var(--tone);
   outline-offset: 5px;
-  border-radius: 5px;
+  border-radius: var(--radius);
 }
 .summary-sheet section {
   padding: 18px 0;
@@ -589,8 +589,8 @@ blockquote {
 /* Shared diagrams and activity views */
 .map-page {
   background:
-    radial-gradient(#dce4e3 0.9px, transparent 1px) 0 0/16px 16px,
-    #f9fbfa;
+    radial-gradient(#e7e2d9 0.9px, transparent 1px) 0 0/16px 16px,
+    #fcfbf8;
   padding: 20px 28px 45px;
 }
 .map-head {
@@ -627,7 +627,7 @@ blockquote {
   content: '';
   position: absolute;
   inset: 16% 13% 16%;
-  border: 1.5px solid #abc3bd;
+  border: 1.5px solid #c7bca7;
   transform: rotate(0);
   border-radius: 50%;
   z-index: -1;
@@ -639,8 +639,8 @@ blockquote {
 .hub {
   grid-column: 2;
   grid-row: 2/4;
-  background: #103f3a;
-  border-radius: 14px;
+  background: var(--ink);
+  border-radius: var(--radius);
   color: white;
   display: grid;
   justify-items: center;
@@ -657,15 +657,15 @@ blockquote {
   justify-content: center;
 }
 .hub button {
-  color: #c9f5db;
+  color: #f5d9c9;
 }
 .branch,
 .column-map > section,
 .vote,
 .chains {
-  background: white;
-  border-radius: 11px;
-  box-shadow: 0 2px 4px #1e504607;
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 4px #522d1c07;
   border: 1px solid var(--line);
   padding: 17px;
   min-width: 0;
@@ -734,7 +734,7 @@ blockquote {
 .slide-sheet {
   background: var(--wash);
   padding: 5% 6% 12%;
-  border-radius: 8px;
+  border-radius: var(--radius);
   position: relative;
   overflow: hidden;
 }
@@ -756,7 +756,7 @@ blockquote {
   z-index: 1;
 }
 .slide-sheet .pin {
-  background: white;
+  background: var(--paper);
 }
 .gap small {
   display: block;
@@ -784,7 +784,7 @@ blockquote {
 .bar-btn span {
   width: 60%;
   background: var(--tone);
-  border-radius: 5px 5px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
 }
 .bar-btn:hover {
   background: var(--wash);

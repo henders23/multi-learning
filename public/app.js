@@ -33,10 +33,19 @@ let baseLibrary,
   joinedAt = 0,
   attempt = 0
 const game = (id) => library.find((g) => g.id === id)
-const code = new URLSearchParams(location.search).get('room')?.toUpperCase().slice(0, 4)
-const session = () => JSON.parse(sessionStorage.getItem('session') || 'null')
+const params = new URLSearchParams(location.search)
+// Test mode (/test) runs one client per seat in frames that share this tab's storage.
+const seat = window.parent !== window && /^[0-5]$/.test(params.get('seat') || '') ? params.get('seat') : null
+const store = {
+  key: (k) => (seat === null ? k : 'seat' + seat + ':' + k),
+  get: (k) => sessionStorage.getItem(store.key(k)),
+  set: (k, v) => sessionStorage.setItem(store.key(k), v),
+  remove: (k) => sessionStorage.removeItem(store.key(k)),
+}
+const code = params.get('room')?.toUpperCase().slice(0, 4)
+const session = () => JSON.parse(store.get('session') || 'null')
 const nameField = () =>
-  `<label>Your name<input name="name" autocomplete="nickname" placeholder="First name or nickname" value="${esc(sessionStorage.getItem('nickname'))}" required maxlength="20" pattern=".*\\S.*"></label>`
+  `<label>Your name<input name="name" autocomplete="nickname" placeholder="First name or nickname" value="${esc(store.get('nickname'))}" required maxlength="20" pattern=".*\\S.*"></label>`
 const studio = seminar({ $, main, dialog, notify, popup, nameField, esc, icon, btn, write })
 $('.brand').innerHTML = logo + 'MultiLearning'
 $('.brand').onclick = (e) => {
@@ -142,7 +151,8 @@ const rules = (g) => `<ol>${g.steps.map((str) => '<li>' + esc(str) + '</li>').jo
 function setup(g) {
   selected = g
   popup(`${banner(g)}<div class="inset"><h2>${g.name}</h2>${meta(g)}${rules(g)}<details class="example"><summary>See a worked example</summary><p>${esc(g.example)}</p></details>
- <form id="create">${nameField()}${topics(g)}<button class="primary wide">Create room ${icon('arrow-right')}</button></form></div>`)
+ <form id="create">${nameField()}${topics(g)}<button class="primary wide">Create room ${icon('arrow-right')}</button></form>
+ <a class="testlink" href="/test?game=${g.id}">${icon('users', 16)}Test this game on your own</a></div>`)
 }
 function material() {
   const count = room.game === 'seminar' ? 0 : room.game === 'auction' ? 5 : 2
@@ -182,6 +192,12 @@ function connect() {
     attempt = 0
     const saved = session()
     if (saved && (!code || saved.code === code || room)) write({ type: 'resume', ...saved })
+    else if (seat !== null && !room) {
+      const name = params.get('name')
+      if (params.get('create'))
+        write({ type: 'create', name, game: params.get('create'), topic: +params.get('topic') || 0 })
+      else if (params.get('join')) write({ type: 'join', name, code: params.get('join') })
+    }
     const n = $('#network')
     if (n) n.remove()
   }
@@ -196,24 +212,25 @@ function connect() {
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data)
     if (m.left) {
-      sessionStorage.removeItem('session')
-      sessionStorage.removeItem('draft')
+      store.remove('session')
+      store.remove('draft')
       studio.reset()
       room = null
       library = baseLibrary
       lastState = ''
       dialog.close()
-      history.replaceState(null, '', '/')
+      if (seat === null) history.replaceState(null, '', '/')
       home()
     }
     if (m.saved) studio.saved(m.saved)
     if (m.error) notify(m.error)
     if (!m.room) return
     const r = m.room
-    sessionStorage.setItem('session', JSON.stringify({ code: r.code, token: r.token }))
-    sessionStorage.setItem('nickname', r.players[r.me].name)
+    store.set('session', JSON.stringify({ code: r.code, token: r.token }))
+    store.set('nickname', r.players[r.me].name)
+    if (seat !== null) report(r)
     if (!room) {
-      history.replaceState(null, '', '/?room=' + r.code)
+      if (seat === null) history.replaceState(null, '', '/?room=' + r.code)
       header()
     }
     if (r.lesson) {
@@ -380,16 +397,16 @@ function steps(g) {
 }
 function saveDraft() {
   if (!$('#answer')) return
-  sessionStorage.setItem(
+  store.set(
     'draft',
     JSON.stringify([room.token, room.seq, Array.from(new FormData($('#answer')))]),
   )
 }
 function restoreDraft() {
-  const data = JSON.parse(sessionStorage.getItem('draft') || 'null')
+  const data = JSON.parse(store.get('draft') || 'null')
   if (!data) return
   if (data[0] !== room.token || data[1] !== room.seq || room.submitted) {
-    sessionStorage.removeItem('draft')
+    store.remove('draft')
     return
   }
   if (!$('#answer')) return
@@ -654,10 +671,60 @@ document.onsubmit = (e) => {
     }
   }
 }
+// Test mode: tell the bench what this seat sees and take its commands.
+function report(r) {
+  const p = r.players[r.me]
+  parent.postMessage(
+    {
+      seat: +seat,
+      code: r.code,
+      name: p.name,
+      host: r.host,
+      stage: r.stage,
+      round: r.round,
+      length: r.length,
+      game: r.game,
+      players: r.players.length,
+      online: r.players.every((q) => q.online),
+      submitted: r.submitted,
+      waiting: !!p.waiting && !r.submitted,
+      title: r.screen?.title || '',
+      steps: r.screen?.steps || [],
+      step: r.screen?.step ?? -1,
+    },
+    location.origin,
+  )
+}
+const pick = (items) => items[Math.floor(Math.random() * items.length)]
+function practiceAnswers() {
+  const name = room.players[room.me].name
+  const answers = {}
+  for (const f of room.screen.fields) {
+    if (f.type === 'checks') answers[f.key] = f.options.filter(() => Math.random() < 0.4).slice(0, 3)
+    else if (f.type === 'number') answers[f.key] = f.min + Math.floor(Math.random() * (f.max - f.min + 1))
+    else if (f.options) answers[f.key] = pick(f.options)
+    else answers[f.key] = (f.initial || 'Test answer from ' + name + ': ' + f.label).slice(0, f.limit)
+  }
+  return answers
+}
+if (seat !== null)
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== parent) return
+    const cmd = e.data?.cmd
+    if (cmd === 'leave') write({ type: 'leave' })
+    if (!room || room.lesson) return
+    if (cmd === 'fill' && room.screen && room.players[room.me].waiting && !room.submitted)
+      write({ type: 'answer', answers: practiceAnswers() })
+    if (cmd === 'advance' && room.host) {
+      const a = room.stage === 'lobby' ? 'start' : room.stage === 'end' ? (room.round === room.length ? 'rematch' : 'next') : null
+      if (a) write({ type: a })
+    }
+  })
 async function boot() {
   baseLibrary = library = await fetch('/library').then((r) => r.json())
   home()
   connect()
+  if (seat !== null) return
   if (!code && !session() && !narrow.matches) studio.deepLink()
   if (code && session()?.code !== code) {
     if (!narrow.matches) join(code)
