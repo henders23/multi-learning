@@ -1,3 +1,4 @@
+import { apps, appFor, occupied } from './apps/index.js'
 import { startLesson, enrol, lessonAction, lessonView } from './annotations.js'
 import { begin, next, record, plan, chooseTopic } from './match.js'
 import { createServer } from 'node:http'
@@ -14,9 +15,24 @@ function file(path, mime, source = 'public/' + path) {
   assets.set('/' + path, [mime, dev ? () => readFileSync(source) : readFileSync(source)])
 }
 file('', 'text/html; charset=utf-8', 'public/index.html')
+for (const [id, app] of Object.entries(apps)) {
+  for (const [route, filename] of Object.entries(app.files)) {
+    const type = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript' }[
+      filename.split('.').pop()
+    ]
+    file(id + '/' + route, type, 'apps/' + id + '/public/' + filename)
+  }
+  if (app.subjects)
+    assets.set('/' + id + '/api/subjects', ['application/json', JSON.stringify(app.subjects)])
+}
+file('collection.css', 'text/css')
+file('integrated.css', 'text/css')
 file('test', 'text/html; charset=utf-8', 'public/bench.html')
 for (const name of [
   'app.js',
+  'directory.js',
+  'practice.js',
+  'writing.js',
   'art.js',
   'boards.js',
   'lessons.js',
@@ -31,7 +47,11 @@ file('lessons.css', 'text/css')
 file('bench.css', 'text/css')
 for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs'])
   file(f, 'text/javascript', 'node_modules/pdfjs-dist/build/' + f)
-file('inter.woff2', 'font/woff2', 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+file(
+  'inter.woff2',
+  'font/woff2',
+  'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+)
 for (const style of ['normal', 'italic'])
   file(
     'fraunces-' + style + '.woff2',
@@ -39,7 +59,7 @@ for (const style of ['normal', 'italic'])
     'node_modules/@fontsource-variable/fraunces/files/fraunces-latin-standard-' + style + '.woff2',
   )
 const icons =
-  'globe highlighter network presentation chart-column panels-top-left file-search download message-circle notebook-pen library zoom-in zoom-out file-text focus bookmark book-marked share-2 check-check arrow-up-right chevron-right users clock-3 arrow-right arrow-left circle-help door-open copy check x grid-2x2 messages-square book-open brain pen-line chevron-down chevron-right lightbulb log-out send trophy settings-2 refresh-cw play link user-plus plus minus eye eye-off audio-lines shapes graduation-cap list-checks'.split(
+  'search globe highlighter network presentation chart-column panels-top-left file-search download message-circle notebook-pen library zoom-in zoom-out file-text focus bookmark book-marked share-2 check-check arrow-up-right chevron-right users clock-3 arrow-right arrow-left circle-help door-open copy check x grid-2x2 messages-square book-open brain pen-line chevron-down chevron-right lightbulb log-out send trophy settings-2 refresh-cw play link user-plus plus minus eye eye-off audio-lines shapes graduation-cap list-checks'.split(
     ' ',
   )
 assets.set('/icons.svg', [
@@ -68,6 +88,13 @@ assets.set('/health', ['text/plain', 'ok'])
 const rooms = new Map(),
   alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 const makeCode = () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join('')
+function newCode() {
+  requireThat(rooms.size + occupied() < 1500, 'All rooms are busy. Please try later.')
+  let code
+  do code = makeCode()
+  while (rooms.has(code) || appFor(code))
+  return code
+}
 const send = (ws, obj) => {
   if (ws?.readyState === 1) ws.send(JSON.stringify(obj))
 }
@@ -156,7 +183,8 @@ function run(ws, m) {
       p
     if (type === 'resume') {
       p = r?.players.find((q) => q.token === m.token)
-      if (!p) return send(ws, { left: true, error: 'This session has ended. Please join a room again.' })
+      if (!p || r.practice !== ws.practice)
+        return send(ws, { left: true, error: 'This session has ended. Please join a room again.' })
       if (p.ws) {
         p.ws.member = null
         send(p.ws, { left: true, error: 'You joined on another tab.' })
@@ -170,10 +198,8 @@ function run(ws, m) {
       requireThat(name && name.length <= 20, 'Use a name of 1 to 20 characters.')
       p = { name, token: randomBytes(24).toString('hex'), total: 0 }
       if (type === 'create') {
-        requireThat(rooms.size < 1500, 'All rooms are busy. Please try again later.')
-        let code = makeCode()
-        while (rooms.has(code)) code = makeCode()
-        r = { code, custom: [], players: [], host: p, seq: 0, round: 0 }
+        const code = newCode()
+        r = { code, practice: ws.practice, custom: [], players: [], host: p, seq: 0, round: 0 }
         if (m.lesson) startLesson(r, m)
         else {
           config(r, m)
@@ -181,7 +207,11 @@ function run(ws, m) {
         }
         rooms.set(code, r)
       }
+      const destination = appFor(m.code)
+      if (!r && destination && !ws.practice && !apps[destination].rooms.get(m.code).practice)
+        return send(ws, { destination, code: m.code, name })
       requireThat(r, 'Room not found. Check the four letters with your host.')
+      requireThat(r.practice === ws.practice, 'This is a private test room.')
       if (r.lesson) enrol(r, p)
       else requireThat(r.stage === 'lobby', 'A round is running. Ask the host to return to the lobby.')
       requireThat(r.players.length < 6, 'This room is full. Start another group.')
@@ -202,7 +232,11 @@ function run(ws, m) {
   if (r.lesson) {
     lessonAction(r, p, m)
     send(ws, { saved: m.type })
-    update(r)
+    // Practice can submit five sets of annotations at once. Draw the completed batch.
+    if (r.practice) {
+      clearTimeout(r.practiceUpdate)
+      r.practiceUpdate = setTimeout(() => update(r), 40)
+    } else update(r)
     return
   }
   if (type === 'chat') {
@@ -250,6 +284,10 @@ function run(ws, m) {
 }
 const server = createServer((req, res) => {
   const path = req.url.split('?')[0]
+  if (['/imposter', '/upgrade', '/analytica'].includes(path)) {
+    res.writeHead(302, { Location: path + '/' })
+    return res.end()
+  }
   const asset = assets.get(path)
   if (!asset) {
     res.writeHead(404)
@@ -268,17 +306,24 @@ const server = createServer((req, res) => {
 const sockets = new WebSocketServer({
   server,
   path: '/play',
-  maxPayload: 180000,
+  maxPayload: 1024 * 1024,
   verifyClient: ({ req }) =>
     !/(Android|iPhone|iPad|iPod|Mobile|Windows Phone)/i.test(req.headers['user-agent'] || '') &&
     req.headers['sec-ch-ua-mobile'] !== '?1',
 })
-sockets.on('connection', (ws) => {
+sockets.on('connection', (ws, req) => {
   let last = 0,
     count = 0
   ws.alive = true
   ws.on('error', () => ws.terminate())
   ws.on('pong', () => (ws.alive = true))
+  const params = new URLSearchParams(req.url.split('?')[1])
+  ws.practice = params.get('practice')?.slice(0, 64) || ''
+  const id = params.get('app')
+  if (Object.hasOwn(apps, id)) {
+    apps[id].connect(ws, newCode, (code) => rooms.has(code) || appFor(code))
+    return
+  }
   ws.on('message', (buf) => {
     if (Date.now() - last > 1000) {
       count = 0
@@ -288,7 +333,11 @@ sockets.on('connection', (ws) => {
     try {
       const message = JSON.parse(buf)
       requireThat(
-        buf.length <= 16384 || (!ws.member && message.type === 'create' && message.lesson === 'circles'),
+        buf.length <= 16384 ||
+          (buf.length <= 180000 &&
+            !ws.member &&
+            message.type === 'create' &&
+            message.lesson === 'circles'),
         'That message is too long.',
       )
       run(ws, message)
@@ -319,7 +368,7 @@ setInterval(() => {
     }
   }
   for (const r of rooms.values())
-    if (Date.now() - r.last > 3 * 3600e3) {
+    if (Date.now() - r.last > (r.practice && !r.players.some((p) => p.ws) ? 30000 : 3 * 3600e3)) {
       rooms.delete(r.code)
       for (const p of r.players)
         if (p.ws) {

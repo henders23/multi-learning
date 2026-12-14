@@ -4,18 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f6f1e7" />
-    <title>Test mode · MultiLearning</title>
+    <title>Test room · MultiLearning</title>
     <link rel="stylesheet" href="/bench.css" />
     <link rel="icon" href="/logo.svg" />
     <script type="module" src="/bench.js"></script>
   </head>
   <body>
+    <p class="laptop-only">Use a laptop with a browser window at least 980 pixels wide.</p>
     <header class="bench-bar">
-      <div class="bench-brand"><a href="/">MultiLearning</a><span>Test mode</span></div>
+      <div class="bench-brand"><a href="/">MultiLearning</a><span>Test room</span></div>
       <form id="setup">
-        <label>Game<select name="game" id="game"></select></label>
+        <label>Activity<select name="game" id="game"></select></label>
         <label>Topic<select name="topic" id="topic"></select></label>
-        <label>Players<select name="players" id="players"></select></label>
+        <label>Screens<select name="players" id="players"></select></label>
         <button class="primary">Start test room</button>
       </form>
     </header>
@@ -31,11 +32,12 @@
       </div>
     </section>
     <nav id="views" aria-label="Screens"></nav>
+    <section id="try-list" hidden><h1>Try a room on your own</h1>
+      <p>Choose a room below. Switch between people or fill in sample answers to see what happens next.</p>
+      <div></div></section>
     <main id="seats"></main>
     <p class="bench-help">
-      The first seat is the host. In games the host also plays, so this is the tutor’s screen when
-      the tutor runs the room. Fill-in answers are random practice answers. Rooms close when you
-      restart or leave this page.
+      Choose a name to focus on one screen. The host controls the stages. Use Fill in for sample responses or interact with each screen yourself. Test rooms are separate from your class. Restart to clear the room.
     </p>
   </body>
 </html>

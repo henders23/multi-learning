@@ -1,3 +1,4 @@
+import { continueReading } from './practice.js'
 import { lessons, roles, phases, reactions, verdicts } from './lessons.js'
 import { print, orbits } from './prints.js'
 import { readFile } from './reading.js'
@@ -19,31 +20,13 @@ export function seminar({ $, main, dialog, notify, popup, nameField, esc, icon, 
   const get = (id) => lessons.find((a) => a.id === id)
   const tone = (a) => `style="--tone:${a.ink};--wash:${a.paper}"`
   const steps = (a) => `<ol>${a.steps.map((s) => '<li>' + s + '</li>').join('')}</ol>`
-  const navigation = () =>
-    `<div class="collections"><a href="/" ${!location.search.includes('games') ? 'aria-current="page"' : ''}>Interactive lessons</a><a href="/?games" ${location.search.includes('games') ? 'aria-current="page"' : ''}>Games</a></div>`
-  function collection() {
-    if (location.search.includes('games')) return ''
-    return `<section class="feature"><div><div class="overline">${icon('book-open', 17)} Academic reading circles</div><h1>Circles</h1><p>${lessons[0].intro}</p>${action('setup', 'Open Circles ' + arrow, '', 'circles')}</div>${orbits()}</section>
- <div class="shelf"><h2>Interactive lessons</h2><span>Choose a lesson for instructions and a sample activity.</span></div>
- <section class="lesson-grid">${lessons
-   .slice(1)
-   .map(
-     (a) =>
-       `<button class="lesson-tile" data-lesson="setup" data-key="${a.id}" ${tone(a)}><span class="illustration">${print(a.id)}</span><span class="tile-body"><span class="caption">${a.skill}</span><strong>${a.name}</strong><span>${a.intro}</span><span class="tile-end">${icon('clock-3', 15)} ${a.time} min ${arrow}</span></span></button>`,
-   )
-   .join('')}</section>`
-  }
-  function route() {
-    const shelf = $('#gameshelf')
-    if (shelf && $('.feature')) shelf.classList.add('secondary')
-  }
   function deepLink() {
     const a = get(query.get('lesson'))
     if (a) setup(a)
   }
   function help() {
     popup(
-      `<div class="inset"><h2>Start a session</h2><ol><li>Choose Circles for a reading group, a lesson for a guided activity or a game for a short challenge.</li><li>One person creates a room. Share the four-letter code with classmates. Everyone needs a laptop.</li><li>Open “Join a room” and enter the code, or use the invite link. Use a nickname.</li><li>Open Instructions in a lesson or How to play in a game whenever you need help.</li></ol>${btn('close', 'Got it', 'primary wide')}</div>`,
+      `<div class="inset"><h2>Start a session</h2><ol><li>Pick an activity for a quick challenge, a lesson for guided work or a workspace to keep discussing a text.</li><li>One person creates a room. Share the four-letter code with classmates. Everyone needs a laptop.</li><li>Open “Join a room” and enter the code, or use the invite link. Use a nickname.</li><li>Choose Test room on any card to practise alone. Switch between screens or use sample answers.</li></ol>${btn('close', 'Got it', 'primary wide')}</div>`,
     )
   }
   function setup(a) {
@@ -57,7 +40,7 @@ export function seminar({ $, main, dialog, notify, popup, nameField, esc, icon, 
      : `<div class="sample"><small>Practice material</small><b>${a.title}</b></div>`
  }
  ${hint('Try it alone or invite up to four classmates. Rooms are temporary. Download your work before leaving.')}
- <button class="primary wide">Create room ${arrow}</button></form></div>`)
+ <button class="primary wide">Create room ${arrow}</button></form><a class="testlink" href="/test?game=${a.id}">Try a test room</a></div>`)
   }
   let r, a, me, circle, privateNotes, tab, filter, slide, zoom, thread, latestFocus, order
   const reset = () => {
@@ -271,6 +254,7 @@ export function seminar({ $, main, dialog, notify, popup, nameField, esc, icon, 
   function summary() {
     const locked = r.phase < (circle ? 4 : 2)
     return `<div class="summary-sheet" data-scroll="summary"><h2>Group summary</h2><p>${locked ? 'Writing opens when the host reaches ' + (circle ? 'Synthesise' : 'Summarise') + '.' : 'Share the writing. Changes are visible to everyone in your group.'}</p>
+ ${!locked && r.host && !query.has('seat') && Object.keys(r.summary).length ? `<section>${action('continue', 'Continue in Analytica ' + icon('arrow-up-right', 16), 'outline')}<p>Review a copy of the group summary in a new tab. Private reflections stay here.</p></section>` : ''}
  ${circle && r.phase === 5 ? `<section class="reflect"><h3>My private reflection</h3><p>${esc(r.reflection || 'Which idea changed your understanding, and why?')}</p>${action('reflect', r.reflection ? 'Edit reflection' : 'Reflect privately', 'outline')}</section>` : ''}
  ${
    !locked
@@ -350,7 +334,7 @@ export function seminar({ $, main, dialog, notify, popup, nameField, esc, icon, 
       jump(getNote(r.focus.id))
       notify(r.focus.by + ' is presenting note #' + r.focus.id + '.')
     }
-    if (first && !r.host && !sessionStorage.getItem('seen-' + r.token)) {
+    if (first && !r.host && !query.has('seat') && !sessionStorage.getItem('seen-' + r.token)) {
       sessionStorage.setItem('seen-' + r.token, 'yes')
       instructions()
     }
@@ -499,6 +483,14 @@ export function seminar({ $, main, dialog, notify, popup, nameField, esc, icon, 
     if (['edit', 'present', 'source', 'openNote'].includes(lesson) && !n)
       return notify('This note is no longer available.')
     switch (lesson) {
+      case 'continue':
+        return continueReading(
+          r.title,
+          a.output
+            .flatMap((label, i) => (r.summary[i] ? [label + ' — ' + r.summary[i].body] : []))
+            .join('\n\n'),
+          'Which part of our summary needs more evidence? Link another source and explain what it changes.',
+        )
       case 'export':
         return download()
       case 'invite':
@@ -662,5 +654,5 @@ export function seminar({ $, main, dialog, notify, popup, nameField, esc, icon, 
     }[type]
     if (message) notify(message)
   }
-  return { controls, collection, route, navigation, deepLink, help, reset, render, saved }
+  return { controls, deepLink, help, reset, render, saved }
 }

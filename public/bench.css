@@ -278,3 +278,73 @@ button:disabled {
   color: var(--muted);
   max-width: 860px;
 }
+:root {
+  --page: #f8f7f2;
+  --ink: #172e2c;
+  --accent: #116355;
+  --deep: #0c4a41;
+  --line: #d6dcd5;
+  --paper: #fffefa;
+}
+.laptop-only {
+  display: none;
+}
+@media (max-width: 979px) {
+  body > :not(.laptop-only) {
+    display: none !important;
+  }
+  .laptop-only {
+    display: block;
+    text-align: center;
+    margin: 30vh 10%;
+    font-size: 20px;
+  }
+}
+
+.bench-status {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--page);
+}
+.bench-help {
+  max-width: 1000px;
+}
+#setup select {
+  border-radius: 5px;
+}
+
+#try-list {
+  max-width: 1050px;
+  width: 90vw;
+  margin: 18px auto;
+}
+#try-list h1 {
+  font:
+    520 36px Fraunces,
+    serif;
+  margin: 0;
+}
+#try-list div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+}
+#try-list a {
+  display: flex;
+  justify-content: space-between;
+  text-decoration: none;
+  color: var(--deep);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 6px;
+  font-weight: 560;
+}
+#try-list a:hover {
+  border-color: var(--accent);
+}
+body:has(#try-list:not([hidden])) :is(.bench-status, .bench-help, #seats) {
+  display: none;
+}

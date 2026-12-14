@@ -1,3 +1,5 @@
+import { catalogue } from './directory.js'
+let running, practice
 // Test mode: one real client per seat, side by side, so one person can play a whole room.
 const $ = (s) => document.querySelector(s)
 const names = ['Host', 'Ana', 'Ben', 'Chen', 'Dina', 'Eli']
@@ -17,10 +19,10 @@ const selected = () => library.find((g) => g.id === $('#game').value)
 const send = (i, cmd) => seats[i]?.frame.contentWindow?.postMessage({ cmd }, location.origin)
 
 function fillSetup() {
-  $('#game').innerHTML = library
-    .map((g) => `<option value="${g.id}">${esc(g.name)}</option>`)
-    .join('')
-  const wanted = new URLSearchParams(location.search).get('game')
+  $('#game').innerHTML = library.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('')
+  const wanted =
+    new URLSearchParams(location.search).get('game') ||
+    new URLSearchParams(location.search).get('lesson')
   if (library.some((g) => g.id === wanted)) $('#game').value = wanted
   choices()
 }
@@ -29,10 +31,13 @@ function choices() {
   $('#topic').innerHTML = g.topics
     .map((t, k) => `<option value="${k}">${esc(t.subject + ' · ' + t.title)}</option>`)
     .join('')
-  const current = +$('#players').value || 4
+  const current = g.id === 'circles' ? 5 : +$('#players').value || 4
   $('#players').innerHTML = [2, 3, 4, 5, 6]
-    .filter((n) => n >= g.min)
-    .map((n) => `<option ${n === Math.max(current, g.min) ? 'selected' : ''}>${n}</option>`)
+    .filter((n) => n >= g.min && n <= (g.max || 6))
+    .map(
+      (n) =>
+        `<option ${n === Math.min(g.max || 6, Math.max(current, g.min)) ? 'selected' : ''}>${n}</option>`,
+    )
     .join('')
 }
 
@@ -43,7 +48,15 @@ function close() {
   seats.forEach((_, i) => send(i, 'leave'))
 }
 function frameUrl(i, extra) {
-  return '/?' + new URLSearchParams({ seat: i, name: names[i], ...extra })
+  const q = { seat: i, name: names[i], practice, ...extra }
+  let base = '/'
+  if (running.kind === 'lesson' && i === 0) q.lesson = running.id
+  if (running.kind === 'writing') base = '/' + running.id + '/'
+  if (running.kind === 'workspace') {
+    base = i ? '/analytica/join' : '/analytica/tutor'
+    if (i) q.code = q.join
+  }
+  return base + '?' + new URLSearchParams(q)
 }
 function addSeat(i, src) {
   const tile = document.createElement('section')
@@ -61,12 +74,16 @@ function addSeat(i, src) {
 }
 function start(e) {
   e?.preventDefault()
+  $('#try-list').hidden = true
   close()
   const g = selected(),
     topic = $('#topic').value,
     count = +$('#players').value
   setTimeout(
     () => {
+      running = g
+      practice = crypto.randomUUID()
+      $('#setup button').textContent = 'Restart test room'
       clearStorage()
       $('#seats').innerHTML = ''
       seats = []
@@ -101,8 +118,9 @@ function view(i) {
 function status(s) {
   if (!s) return ['Connecting…', '']
   if (s.stage === 'lobby') return ['In the lobby', '']
+  if (s.stage === 'lesson' && s.step === s.steps.length - 1 && !s.waiting) return ['Review', 'done']
   if (s.stage === 'end') return ['Reading the results', '']
-  if (s.waiting) return ['Needs to answer', 'todo']
+  if (s.waiting) return ['Ready to try', 'todo']
   if (s.submitted) return ['Sent · waiting', 'done']
   return ['Watching this step', '']
 }
@@ -134,19 +152,23 @@ function render() {
   if (!host) {
     $('#summary').textContent = count
       ? 'Creating the room…'
-      : 'Choose a game and start a test room. Each screen below is a real player.'
+      : 'Pick an activity and start a test room. You control every screen.'
     $('#stages').innerHTML = ''
   } else {
     const joined = host.players
     $('#summary').innerHTML =
       `<b>${esc(g?.name)}</b> · Room ${host.code} · ` +
-      (host.stage === 'lobby'
+      (host.stage === 'lesson'
         ? joined < count
-          ? `Joining players (${joined} of ${count})…`
-          : 'Everyone is in the lobby'
-        : host.stage === 'end'
-          ? `Round ${host.round} of ${host.length} · Results`
-          : `Round ${host.round} of ${host.length} · ${esc(host.title)}`)
+          ? 'Joining readers…'
+          : esc(host.steps[host.step])
+        : host.stage === 'lobby'
+          ? joined < count
+            ? `Joining players (${joined} of ${count})…`
+            : 'Everyone is in the lobby'
+          : host.stage === 'end'
+            ? `Round ${host.round}${host.openEnded ? '' : ' of ' + host.length} · Results`
+            : `Round ${host.round}${host.openEnded ? '' : ' of ' + host.length} · ${esc(host.title)}`)
     $('#stages').innerHTML =
       host.stage === 'lobby'
         ? '<li class="current">Lobby</li>'
@@ -169,7 +191,11 @@ function render() {
   $('#fill-others').disabled = !others
   const adv = $('#advance')
   const ready = host && host.players === count && host.online
-  if (host?.stage === 'lobby') {
+  if (host?.stage === 'lesson') {
+    const next = host.steps[host.step + 1]
+    adv.textContent = next ? 'Move to ' + next : 'Final stage'
+    adv.disabled = !ready || !next
+  } else if (host?.stage === 'lobby') {
     adv.textContent = 'Start game'
     adv.disabled = !ready
   } else if (host?.stage === 'end') {
@@ -184,27 +210,47 @@ function render() {
 addEventListener('message', (e) => {
   if (e.origin !== location.origin) return
   const i = seats.findIndex((s) => s?.frame.contentWindow === e.source)
-  if (i === -1 || typeof e.data?.seat !== 'number') return
+  if (i === -1 || e.data?.seat !== i) return
   states[i] = e.data
   // Once the host has a room, bring in the other players.
   if (i === 0 && e.data.code)
-    for (let k = 1; k < states.length; k++)
-      if (!seats[k]) addSeat(k, frameUrl(k, { join: e.data.code }))
+    for (let k = 1; k < states.length; k++) if (!seats[k]) addSeat(k, frameUrl(k, { join: e.data.code }))
   render()
 })
 $('#views').onclick = (e) => {
   const b = e.target.closest('[data-view]')
   if (b) view(b.dataset.view === '' ? null : +b.dataset.view)
 }
-$('#fill-all').onclick = () => states.forEach((s, i) => s?.waiting && send(i, 'fill'))
-$('#fill-others').onclick = () =>
-  states.forEach((s, i) => i !== focus && s?.waiting && send(i, 'fill'))
-$('#advance').onclick = () => send(0, 'advance')
-$('#game').onchange = choices
+$('#fill-all').onclick = () => {
+  $('#fill-all').disabled = true
+  states.forEach((s, i) => s?.waiting && send(i, 'fill'))
+}
+$('#fill-others').onclick = () => states.forEach((s, i) => i !== focus && s?.waiting && send(i, 'fill'))
+$('#advance').onclick = () => {
+  $('#advance').disabled = true
+  send(0, 'advance')
+}
+$('#game').onchange = () => {
+  choices()
+  $('#setup button').textContent = 'Start test room'
+}
 $('#setup').onsubmit = start
 addEventListener('pagehide', close)
 
-library = await fetch('/library').then((r) => r.json())
+library = catalogue(await fetch('/library').then((r) => r.json()))
 clearStorage()
 fillSetup()
 render()
+
+const requested = new URLSearchParams(location.search)
+if (
+  library.some((g) => g.id === (requested.get('game') || requested.get('lesson'))) &&
+  !matchMedia('(max-width:979px)').matches
+)
+  start()
+else {
+  $('#try-list').hidden = false
+  $('#try-list div').innerHTML = library
+    .map((g) => `<a href="/test?game=${g.id}">${esc(g.name)} <span>→</span></a>`)
+    .join('')
+}

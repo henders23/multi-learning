@@ -4,6 +4,14 @@ const path = (d) => `<path d="${d}"/>`
 const ring = (x, y, rx, ry = rx, angle = 0) =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${angle} ${x} ${y})"/>`
 const plates = {
+  upgrade: series(14, (t) =>
+    path(`M8 ${61 - 25 * t} L40 ${69 - 42 * t} L72 ${56 - 44 * t} L104 ${24 - 20 * t}`),
+  ),
+  imposter: series(13, (t) => ring(32 + 47 * t, 39, 23, 32 - 16 * Math.sin(t * Math.PI), t * 80)),
+  analytica: series(16, (t) =>
+    path(`M6 ${17 + t * 39} Q30 ${-8 + t * 52} 56 ${36 + t * 34} Q82 ${5 + t * 40} 106 ${20 + t * 37}`),
+  ),
+
   smuggle: series(11, (t) => path(`M${13 + 29 * t} ${31 - 21 * t} l46 7 8 39 -46 -7Z`)),
   overclaim: series(14, (t) =>
     path(`M10 ${67 - 27 * t}C38 ${58 - 44 * t} 64 ${80 + 12 * t} 103 ${41 - 34 * t}`),

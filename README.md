@@ -1,8 +1,21 @@
 # MultiLearning
 
-Academic reading circles, five interactive lesson prototypes and ten real-time group games for university students at English level B2 and above. No accounts, AI services or external classroom tools are required.
+One laptop library for 12 activities, six guided lessons and an Analytica workspace. Each card starts a group session or a separate test room. The three collections support live classroom work and follow-up study. Use nicknames and non-sensitive material.
 
 [Open MultiLearning](https://multi-learning.onrender.com/) · [Read the student walkthrough](STUDENT-REVIEW.md)
+
+## From an activity to ongoing study
+
+- [Activities](https://multi-learning.onrender.com/?activities) includes [Imposter](https://multi-learning.onrender.com/imposter/) and [Upgrade](https://multi-learning.onrender.com/upgrade/). Both writing activities have 30 law concepts and support 2–8 players. After the reveal, students can open their own writing for review in Analytica.
+- [Lessons](https://multi-learning.onrender.com/?lessons) includes Circles and five interactive prototypes. After saving a summary, the host can use **Continue in Analytica**. This copies only the title and shared summary into a new tab. Check the draft and return to its reading collection before starting a workspace.
+- [Workspaces](https://multi-learning.onrender.com/?workspaces) opens [Analytica](https://multi-learning.onrender.com/analytica/). Pick **Host or reopen a workspace**. Use the sample or prepare a reading. **Start workspace** opens shared discussion immediately. **Live lesson** begins with individual thinking. Share the code, highlight text and reply in the margins. Reveal makes the comments read-only.
+- The homepage accepts four-letter codes from all rooms on this service. The separately hosted sites keep independent codes and sessions.
+
+### Workspace storage
+
+The original host browser holds a private host key, reading collections and recovery copies for up to 90 days from the last save. Anyone using that browser profile has access. Use a personal profile. When the host is connected, updates replace its local backup. If the free instance sleeps or restarts, the host must reopen the workspace in the original browser before others can return. Changes made while the host was offline can be lost. The free service has no durable central database. Automatic recovery is limited to approximately 1 MB per workspace and available browser storage. Download comments regularly. Ending a session removes its recovery copy. Codes grant student access, so keep them within the group.
+
+**apps/** adapts the original henders23 projects (Imposter e367f6d, Upgrade 775cecb, Analytica 8f30c8e), their content and their tests. The shared server mounts them on the same origin. Tutor access belongs to the creating browser per workspace. No global tutor password or separate servers are needed.
 
 ## Run a collaborative lesson
 
@@ -27,11 +40,11 @@ Circles takes a sample, pasted text, TXT or a PDF with selectable text. PDF.js e
 
 The shared engine in **annotations.js** checks authorship, visibility, role membership, text ranges, stage changes, links, replies and summary revisions on the server. The shared client in **public/seminar.js** renders its view for each participant. **public/lessons.js** defines the activity and role instructions. **content/readings.js** stays on the server to preserve the Missing Lecture information gap.
 
-## Test a game on your own
+## Test any room on your own
 
-Open [/test](https://multi-learning.onrender.com/test), or choose **Test this game on your own** in a game’s setup window. Test mode runs a real room with a host seat and up to five student seats side by side in one browser window. Each screen is the full client, so you see exactly what each person sees at every stage.
+Open [/test](https://multi-learning.onrender.com/test), or choose **Test room** on any card. Test mode runs a real room with a host seat and up to five student seats side by side in one browser window. Each screen is the full client, so you see exactly what each person sees at every stage.
 
-- **Fill in** answers for one seat, or use **Fill in for everyone waiting** to move on in one click. Fill-in answers are random but valid practice answers.
+- **Fill in** answers for one seat, or use **Fill in for everyone waiting** to move on in one click. These answers demonstrate the mechanics. They are not model answers.
 - **Focus** on one seat to play it yourself, then use **Fill in for the others** to complete the step.
 - **Start game** and **Start round** act for the host. The stage strip shows where the room is.
 - In games the host also plays, so the host seat shows the tutor’s screen when the tutor runs the room.
@@ -78,4 +91,4 @@ Use Node.js 22.13+ or 24. Run `npm ci`, `npm test` and `npm start`. Open http://
 - **server.js** handles room codes, connection recovery, host permissions and broadcasts. **public/** renders the same accessible form controls across games, plus the illustrations and laptop layouts in **public/boards.js** and **public/style.css**.
 - **test/** exercises real WebSocket connections, scoring and all topics at minimum and maximum group sizes. No API keys or persistent storage.
 
-Typefaces are Source Serif 4 and Inter from Fontsource (SIL Open Font License). Interface icons are from Lucide. Illustrations are original SVG drawings.
+Typefaces are Fraunces and Inter from Fontsource (SIL Open Font License). Interface icons are from Lucide. Illustrations are original SVG drawings.

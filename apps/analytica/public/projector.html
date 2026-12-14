@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analytica · Projector</title>
+
+
+<link rel="stylesheet" href="/analytica/styles.css">
+<style>
+.big .reading{font-size:28px;line-height:1.75}
+.big .textcol{padding:40px 48px}
+.big .bub{font-size:18px}
+.big .bub .msg .txt{font-size:19px}
+.big .bub .head b,.big .msg .who{font-size:15px}
+.pfocus{display:flex;gap:16px;align-items:center;padding:18px 32px;background:rgba(255,255,255,.45);border-bottom:1px solid rgba(255,255,255,.8);backdrop-filter:blur(12px)}
+.pfocus .tag{font:700 14px var(--sans);background:#6D4AFF;color:#fff;border-radius:999px;padding:4px 10px;flex:none}
+.pfocus p{margin:0;font-size:30px;line-height:1.25}
+.ptop{display:flex;justify-content:space-between;align-items:center;padding:12px 32px;background:rgba(255,255,255,.6);border-bottom:1px solid rgba(255,255,255,.9);backdrop-filter:blur(12px);gap:16px;flex-wrap:wrap}
+.ptop .join{font-size:20px}
+.ptop .timer{font-size:28px}
+.summary{position:fixed;right:24px;bottom:24px;background:rgba(255,255,255,.8);border:1px solid #fff;border-radius:20px;backdrop-filter:blur(14px);padding:14px 18px;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+</style>
+<link rel="stylesheet" href="/integrated.css">
+<link rel="icon" href="/logo.svg">
+</head>
+<body>
+<div class="ptop"><div style="display:flex;gap:16px;align-items:center"><span class="brand" style="font-size:22px">Analytica</span><span id="steps"></span></div><span class="timer" id="timer"></span><span class="join">Join at <b id="host"></b> · code <b class="code" id="code" style="font-size:28px"></b></span></div>
+<div class="pfocus" id="focus"><span class="tag">FOCUS</span><p id="focustext"></p></div>
+<div id="banner"></div>
+<div id="stage" class="stage big"></div>
+<div class="summary" id="summary" hidden></div>
+<script type="module" src="/analytica/js/projector.js"></script>
+</body>
+</html>

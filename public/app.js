@@ -1,3 +1,5 @@
+import { directory, navigation } from './directory.js'
+import { practice, lessonReport, lessonCommand } from './practice.js'
 import { seminar } from './seminar.js'
 import { board, updateBoard } from './boards.js'
 import { art, logo } from './art.js'
@@ -13,20 +15,10 @@ const icon = (name, size = 19) =>
   `<svg width="${size}" height="${size}" aria-hidden="true" class="icon"><use href="/icons.svg#${name}"/></svg>`
 const btn = (action, content, style = '', attr = '') =>
   `<button type="button" class="${style}" data-action="${action}" ${attr}>${content}</button>`
-const categories = [
-  'All games',
-  'Writing',
-  'Speaking',
-  'Vocabulary',
-  'Critical thinking',
-  'Problem solving',
-]
 let baseLibrary,
   library,
   room,
   ws,
-  category = 'All games',
-  size = 0,
   selected,
   toastTimer,
   lastState = '',
@@ -35,7 +27,8 @@ let baseLibrary,
 const game = (id) => library.find((g) => g.id === id)
 const params = new URLSearchParams(location.search)
 // Test mode (/test) runs one client per seat in frames that share this tab's storage.
-const seat = window.parent !== window && /^[0-5]$/.test(params.get('seat') || '') ? params.get('seat') : null
+const seat =
+  window.parent !== window && /^[0-5]$/.test(params.get('seat') || '') ? params.get('seat') : null
 const store = {
   key: (k) => (seat === null ? k : 'seat' + seat + ':' + k),
   get: (k) => sessionStorage.getItem(store.key(k)),
@@ -51,12 +44,7 @@ $('.brand').innerHTML = logo + 'MultiLearning'
 $('.brand').onclick = (e) => {
   e.preventDefault()
   if (room) leave()
-  else {
-    category = 'All games'
-    size = 0
-    history.replaceState(null, '', '/')
-    home()
-  }
+  else location.assign('/')
 }
 function notify(message) {
   const n = $('#notice')
@@ -74,7 +62,7 @@ function popup(body) {
 }
 function header() {
   $('.collections')?.remove()
-  if (!room) $('.brand').insertAdjacentHTML('afterend', studio.navigation())
+  if (!room) $('.brand').insertAdjacentHTML('afterend', navigation())
   if (room?.lesson) {
     $('nav').innerHTML = studio.controls(room) + btn('leave', icon('log-out', 16) + 'Leave', 'outline')
     return
@@ -82,7 +70,7 @@ function header() {
   $('nav').innerHTML =
     btn(
       'help',
-      icon('circle-help', 17) + '<span>How to play</span>',
+      icon('circle-help', 17) + (room ? '<span>How to play</span>' : '<span>Help</span>'),
       'quiet',
       'aria-label="How to play"',
     ) +
@@ -94,39 +82,10 @@ const meta = (g) =>
   `<div class="meta"><span>${icon('users', 17)}${g.min}–6 players</span><span>${icon('clock-3', 16)}${g.time} min / round</span></div>`
 const banner = (g) =>
   `<div class="banner" style="--paint:${g.color}"><span class="caption">${g.category}</span>${art(g.id)}</div>`
-function cards() {
-  const games = library.filter(
-    (g) => (category === 'All games' || g.category === category) && (!size || g.min <= size),
-  )
-  $('.grid').innerHTML =
-    games
-      .map(
-        (g) => `<button class="card" data-action="open" data-id="${g.id}">${banner(g)}
- <div class="summary"><div class="title">${g.name}</div><p>${g.description}</p><div class="footer">${meta(g)}${icon('arrow-right', 19)}</div></div></button>`,
-      )
-      .join('') ||
-    '<div class="panel empty">This category needs at least 3 players. ' +
-      btn('all', 'Show all games', 'outline') +
-      '</div>'
-  document
-    .querySelectorAll('.filter')
-    .forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === category))
-}
 function home() {
-  document.body.className = ''
+  document.body.className = 'directory'
   header()
-  main.innerHTML =
-    studio.collection() +
-    `<section id="gameshelf" class="intro"><h1>Game library</h1><p>Choose a game to host a session, or join a room with a four-letter code.</p></section>
-  <div class="tools"><div class="filters" role="group" aria-label="Filter by skill">${categories.map((cat) => btn('filter', cat, 'filter', 'data-cat="' + cat + '"')).join('')}</div>
- <label class="size">${icon('users', 18)}<select id="size" aria-label="Filter by group size"><option value="0">Any group size</option>${[2, 3, 4, 5, 6].map((n) => '<option value="' + n + '" ' + (size === n ? 'selected' : '') + '>' + n + ' players</option>').join('')}</select>${icon('chevron-down', 16)}</label></div>
- <section class="grid" aria-label="Games" aria-live="polite"></section>`
-  $('#size').onchange = (e) => {
-    size = +e.target.value
-    cards()
-  }
-  cards()
-  studio.route()
+  directory(main, library, icon)
 }
 const options = (values, current) =>
   values
@@ -152,7 +111,7 @@ function setup(g) {
   selected = g
   popup(`${banner(g)}<div class="inset"><h2>${g.name}</h2>${meta(g)}${rules(g)}<details class="example"><summary>See a worked example</summary><p>${esc(g.example)}</p></details>
  <form id="create">${nameField()}${topics(g)}<button class="primary wide">Create room ${icon('arrow-right')}</button></form>
- <a class="testlink" href="/test?game=${g.id}">${icon('users', 16)}Test this game on your own</a></div>`)
+ <a class="testlink" href="/test?game=${g.id}">${icon('users', 16)}Try a test room</a></div>`)
 }
 function material() {
   const count = room.game === 'seminar' ? 0 : room.game === 'auction' ? 5 : 2
@@ -173,7 +132,7 @@ function join(value = '') {
  <button class="primary wide">Join room ${icon('arrow-right')}</button></form></div>`)
 }
 function help() {
-  if (!room && !location.search.includes('games')) return studio.help()
+  if (!room) return studio.help()
   const g = room && game(room.game)
   popup(`<div class="inset"><h2>${g ? g.name : 'How to play'}</h2>${
     g
@@ -187,14 +146,17 @@ function write(data) {
   ws.send(JSON.stringify({ seq: room?.seq, ...data }))
 }
 function connect() {
-  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/play')
+  ws = new WebSocket(
+    (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/play?practice=' + practice,
+  )
   ws.onopen = () => {
     attempt = 0
     const saved = session()
     if (saved && (!code || saved.code === code || room)) write({ type: 'resume', ...saved })
     else if (seat !== null && !room) {
       const name = params.get('name')
-      if (params.get('create'))
+      if (params.get('lesson')) write({ type: 'create', name, lesson: params.get('lesson') })
+      else if (params.get('create'))
         write({ type: 'create', name, game: params.get('create'), topic: +params.get('topic') || 0 })
       else if (params.get('join')) write({ type: 'join', name, code: params.get('join') })
     }
@@ -211,6 +173,13 @@ function connect() {
   }
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data)
+    if (m.destination) {
+      sessionStorage.setItem('invitation', JSON.stringify({ code: m.code, name: m.name }))
+      location.assign(
+        '/' + m.destination + '/' + (m.destination === 'analytica' ? 'join?code=' : '#') + m.code,
+      )
+      return
+    }
     if (m.left) {
       store.remove('session')
       store.remove('draft')
@@ -397,10 +366,7 @@ function steps(g) {
 }
 function saveDraft() {
   if (!$('#answer')) return
-  store.set(
-    'draft',
-    JSON.stringify([room.token, room.seq, Array.from(new FormData($('#answer')))]),
-  )
+  store.set('draft', JSON.stringify([room.token, room.seq, Array.from(new FormData($('#answer')))]))
 }
 function restoreDraft() {
   const data = JSON.parse(store.get('draft') || 'null')
@@ -537,14 +503,6 @@ document.onclick = async (e) => {
       return setup(game(b.dataset.id))
     case 'close':
       return dialog.close()
-    case 'filter':
-      category = b.dataset.cat
-
-      return cards()
-    case 'all':
-      category = 'All games'
-      size = 0
-      return home()
     case 'leave':
       return leave()
     case 'exit':
@@ -673,6 +631,7 @@ document.onsubmit = (e) => {
 }
 // Test mode: tell the bench what this seat sees and take its commands.
 function report(r) {
+  if (r.lesson) return lessonReport(r)
   const p = r.players[r.me]
   parent.postMessage(
     {
@@ -701,7 +660,8 @@ function practiceAnswers() {
   const answers = {}
   for (const f of room.screen.fields) {
     if (f.type === 'checks') answers[f.key] = f.options.filter(() => Math.random() < 0.4).slice(0, 3)
-    else if (f.type === 'number') answers[f.key] = f.min + Math.floor(Math.random() * (f.max - f.min + 1))
+    else if (f.type === 'number')
+      answers[f.key] = f.min + Math.floor(Math.random() * (f.max - f.min + 1))
     else if (f.options) answers[f.key] = pick(f.options)
     else answers[f.key] = (f.initial || 'Test answer from ' + name + ': ' + f.label).slice(0, f.limit)
   }
@@ -712,11 +672,19 @@ if (seat !== null)
     if (e.origin !== location.origin || e.source !== parent) return
     const cmd = e.data?.cmd
     if (cmd === 'leave') write({ type: 'leave' })
-    if (!room || room.lesson) return
+    if (!room) return
+    if (room.lesson) return lessonCommand(room, cmd, write)
     if (cmd === 'fill' && room.screen && room.players[room.me].waiting && !room.submitted)
       write({ type: 'answer', answers: practiceAnswers() })
     if (cmd === 'advance' && room.host) {
-      const a = room.stage === 'lobby' ? 'start' : room.stage === 'end' ? (room.round === room.length ? 'rematch' : 'next') : null
+      const a =
+        room.stage === 'lobby'
+          ? 'start'
+          : room.stage === 'end'
+            ? room.round === room.length
+              ? 'rematch'
+              : 'next'
+            : null
       if (a) write({ type: a })
     }
   })
@@ -725,6 +693,7 @@ async function boot() {
   home()
   connect()
   if (seat !== null) return
+  if (!code && !session() && game(params.get('game')) && !narrow.matches) setup(game(params.get('game')))
   if (!code && !session() && !narrow.matches) studio.deepLink()
   if (code && session()?.code !== code) {
     if (!narrow.matches) join(code)
