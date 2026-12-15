@@ -1,6 +1,6 @@
 # MultiLearning
 
-One laptop library for 12 activities, six guided lessons and an Analytica workspace. Each card starts a group session or a separate test room. The three collections support live classroom work and follow-up study. Use nicknames and non-sensitive material.
+One laptop library for 12 activities, six guided lessons, an Analytica workspace and five economics tools. Each card starts a group session or a separate test room. The collections support live classroom work and follow-up study. Use nicknames and non-sensitive material.
 
 [Open MultiLearning](https://multi-learning.onrender.com/) · [Read the student walkthrough](STUDENT-REVIEW.md)
 
@@ -10,6 +10,24 @@ One laptop library for 12 activities, six guided lessons and an Analytica worksp
 - [Lessons](https://multi-learning.onrender.com/?lessons) includes Circles and five interactive prototypes. After saving a summary, the host can use **Continue in Analytica**. This copies only the title and shared summary into a new tab. Check the draft and return to its reading collection before starting a workspace.
 - [Workspaces](https://multi-learning.onrender.com/?workspaces) opens [Analytica](https://multi-learning.onrender.com/analytica/). Pick **Host or reopen a workspace**. Use the sample or prepare a reading. **Start workspace** opens shared discussion immediately. **Live lesson** begins with individual thinking. Share the code, highlight text and reply in the margins. Reveal makes the comments read-only.
 - The homepage accepts four-letter codes from all rooms on this service. The separately hosted sites keep independent codes and sessions.
+
+### Economics
+
+[Open Economics](https://multi-learning.onrender.com/economics/). Each **Test room** gives one person 3–20 simulated seats. Switch roles with **View as**, complete your own task and use **Fill other seats**, or choose **Fill all remaining**. Advance in the group panel. Reset to change the case or number of seats.
+
+| Tool | Shared task |
+| --- | --- |
+| [The Market](https://multi-learning.onrender.com/economics/?test=market) | Trade in three rounds. Compare bargaining, a demand shock and a seller tax against a competitive benchmark. |
+| [Central Bank](https://multi-learning.onrender.com/economics/?test=bank) | Pool five briefs and explain a rate decision using a simplified economic model. |
+| [Graph Lab](https://multi-learning.onrender.com/economics/?test=graph) | Annotate a wage floor or rent ceiling. Compare outcomes under two assumptions. |
+| [Economics Circles](https://multi-learning.onrender.com/economics/?test=econ-circles) | Use five roles to evaluate evidence about rents, road charges or training. |
+| [Economic Observatory](https://multi-learning.onrender.com/economics/?test=observatory) | Publish a bulletin using five fictional releases or up to 24 releases from student-supplied data. |
+
+For a live session, select **Open**. **Play with my group** counts the host as one of 3–20 players. **Tutor with groups** takes 3–200 students in addition to the tutor. Pick a maximum group size and share one code. Wait for everyone before starting. The roster locks and students are randomly distributed into balanced groups. Each group has its own lead, discussion and work. The tutor can see progress, advance groups and download statements.
+
+Everyone contributes, responds to a peer, votes and answers an individual check. Agree on a joint statement for the lead to publish. A lead or tutor can explicitly advance with missing responses after three submissions. The Observatory requires all five indicators. If a participant loses connection, they should reopen the same tab. Live rooms expire after three hours of inactivity or a server restart. Download records before leaving. For the Observatory, choose **Save series for next time**, then load the JSON file in a new session of the same case. A new class starts every group with that same initial series.
+
+Run `node scripts/economics-load.js` to exercise each activity locally with a tutor and 200 simulated student connections, including group isolation and room capacity. This test does not measure the hosted service.
 
 ### Workspace storage
 

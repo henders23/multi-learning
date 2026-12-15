@@ -1,3 +1,4 @@
+import { economics } from './economics/rooms.js'
 import { Game as Imposter } from './imposter/lib/game.js'
 import { Game as Upgrade } from './upgrade/lib/game.js'
 import { loadSubjects as imposterContent } from './imposter/lib/content.js'
@@ -169,6 +170,7 @@ function writing(id, Game, load) {
   }
 }
 export const apps = {
+  economics,
   imposter: writing('imposter', Imposter, imposterContent),
   upgrade: writing('upgrade', Upgrade, upgradeContent),
   analytica,

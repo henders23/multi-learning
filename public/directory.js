@@ -1,3 +1,4 @@
+import { courses, symbol } from '/economics/course.js'
 import { lessons } from './lessons.js'
 import { art } from './art.js'
 import { print, orbits } from './prints.js'
@@ -51,16 +52,32 @@ export function catalogue(games) {
       topics: [{ subject: a.skill, title: a.title }],
     })),
     workspace,
+    ...courses.map((c) => ({
+      ...c,
+      kind: 'economics',
+      min: 3,
+      max: 20,
+      category: c.topic,
+      topics: c.cases.map((title) => ({ title, subject: 'Economics' })),
+    })),
   ]
 }
 const groups = {
   activities: ['Activities', 'Play a short game and compare your decisions.'],
   lessons: ['Lessons', 'Work through a shared text, slide deck or dataset in stages.'],
+  economics: ['Economics', 'Investigate markets and use evidence to defend a decision.'],
   workspaces: ['Workspaces', 'Keep a discussion open for classmates to revisit.'],
 }
 const section = (g) =>
-  g.kind === 'workspace' ? 'workspaces' : g.kind === 'lesson' ? 'lessons' : 'activities'
+  g.kind === 'economics'
+    ? 'economics'
+    : g.kind === 'workspace'
+      ? 'workspaces'
+      : g.kind === 'lesson'
+        ? 'lessons'
+        : 'activities'
 function picture(g) {
+  if (g.kind === 'economics') return symbol(g.id)
   if (g.id === 'circles') return orbits()
   if (g.kind === 'lesson') return print(g.id)
   return art(g.id)
@@ -75,7 +92,7 @@ export function navigation() {
     Object.entries({ all: ['All'], ...groups })
       .map(
         ([key, [name]]) =>
-          `<a href="/${key === 'all' ? '' : '?' + key}" ${current === key ? 'aria-current="page"' : ''}>${name}</a>`,
+          `<a href="/${key === 'economics' ? 'economics/' : key === 'all' ? '' : '?' + key}" ${current === key ? 'aria-current="page"' : ''}>${name}</a>`,
       )
       .join('') +
     '</div>'
@@ -97,14 +114,26 @@ export function directory(main, games, icon) {
     .sort()
     .map((x) => '<option>' + x + '</option>')
     .join('')}</select>
-  <select id="size" aria-label="Filter by group size"><option value="0">Any group size</option>${[2, 3, 4, 5, 6, 7, 8].map((n) => '<option value="' + n + '">' + n + ' people</option>').join('')}</select>
+  <select id="size" aria-label="Filter by group size"><option value="0">Any group size</option>${Array.from(
+    { length: 19 },
+    (_, i) => i + 2,
+  )
+    .map((n) => '<option value="' + n + '">' + n + ' people</option>')
+    .join('')}</select>
   <a href="/test">${icon('panels-top-left', 17)} Test rooms</a></div>
   <div id="shelves" aria-live="polite"></div>`
   const search = main.querySelector('#lookup'),
     skill = main.querySelector('#skill'),
     size = main.querySelector('#size')
   function tile(g, featured = false) {
-    const href = g.kind === 'workspace' ? '/analytica/' : g.kind === 'writing' ? '/' + g.id + '/' : ''
+    const href =
+      g.kind === 'economics'
+        ? '/economics/?tool=' + g.id
+        : g.kind === 'workspace'
+          ? '/analytica/'
+          : g.kind === 'writing'
+            ? '/' + g.id + '/'
+            : ''
     const link = href
       ? 'href="' + href + '"'
       : g.kind === 'lesson'
@@ -112,7 +141,9 @@ export function directory(main, games, icon) {
         : 'data-action="open" data-id="' + g.id + '"'
     const tag = href ? 'a' : 'button'
     const time =
-      g.kind === 'workspace' ? 'Ongoing' : g.time + ' min' + (g.kind === 'lesson' ? '' : ' / round')
+      g.kind === 'workspace'
+        ? 'Ongoing'
+        : g.time + ' min' + (['lesson', 'economics'].includes(g.kind) ? '' : ' / round')
     return `<article class="entry ${g.id}" data-entry="${g.id}">
       <${tag} class="entry-body" ${link}>
         <span class="entry-top"><span><small>${featured ? groups[section(g)][0] + ' · ' : ''}${g.category}</small><strong>${g.name}</strong></span>
@@ -120,7 +151,7 @@ export function directory(main, games, icon) {
         <span class="blurb">${g.description}</span>
         <span class="entry-meta">${icon('users', 15)} ${g.kind === 'workspace' ? 'Group or class' : g.min + '–' + (g.max || 6)} ${icon('clock-3', 15)} ${time}</span>
       </${tag}>
-      <div class="entry-foot"><a href="/test?game=${g.id}" aria-label="Test room for ${g.name}">${icon('panels-top-left', 16)} Test room</a><${tag} ${link} aria-label="Open ${g.name}">Open ${icon('arrow-right', 16)}</${tag}></div>
+      <div class="entry-foot"><a href="${g.kind === 'economics' ? '/economics/?test=' : '/test?game='}${g.id}" aria-label="Test room for ${g.name}">${icon('panels-top-left', 16)} Test room</a><${tag} ${link} aria-label="Open ${g.name}">Open ${icon('arrow-right', 16)}</${tag}></div>
     </article>`
   }
   function show() {
@@ -163,7 +194,7 @@ export function directory(main, games, icon) {
           const selected = list.filter((g) => section(g) === key && (!first || !featured.includes(g.id)))
           if (!selected.length) return ''
           const [name, desc] = groups[key]
-          return `<section class="shelf-section"><div class="shelf-title"><h2>${first ? 'More ' + name.toLowerCase() : name}</h2><span>${current === 'all' ? desc : selected.length + ' available'}</span></div><div class="entry-grid">${selected.map((g) => tile(g)).join('')}</div></section>`
+          return `<section class="shelf-section"><div class="shelf-title"><h2>${key === 'economics' ? '<a href="/economics/">Economics →</a>' : first ? 'More ' + name.toLowerCase() : name}</h2><span>${current === 'all' ? desc : selected.length + ' available'}</span></div><div class="entry-grid">${selected.map((g) => tile(g)).join('')}</div></section>`
         })
         .join('')
     if (!list.length) {

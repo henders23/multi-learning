@@ -297,3 +297,19 @@
     gap: 5px;
   }
 }
+
+.shelf-title h2 a {
+  color: var(--deep);
+  text-decoration: none;
+}
+@media (max-width: 1100px) {
+  .directory .collections {
+    gap: 12px;
+  }
+  .directory .collections a {
+    font-size: 13px;
+  }
+  .directory nav .quiet span {
+    display: none;
+  }
+}

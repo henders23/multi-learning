@@ -32,7 +32,9 @@ function choices() {
     .map((t, k) => `<option value="${k}">${esc(t.subject + ' · ' + t.title)}</option>`)
     .join('')
   const current = g.id === 'circles' ? 5 : +$('#players').value || 4
-  $('#players').innerHTML = [2, 3, 4, 5, 6]
+  $('#players').innerHTML = (
+    g.kind === 'economics' ? Array.from({ length: 18 }, (_, i) => i + 3) : [2, 3, 4, 5, 6]
+  )
     .filter((n) => n >= g.min && n <= (g.max || 6))
     .map(
       (n) =>
@@ -76,6 +78,15 @@ function start(e) {
   e?.preventDefault()
   $('#try-list').hidden = true
   close()
+  if (selected().kind === 'economics')
+    return location.assign(
+      '/economics/?test=' +
+        selected().id +
+        '&count=' +
+        Math.max(3, +$('#players').value) +
+        '&k=' +
+        $('#topic').value,
+    )
   const g = selected(),
     topic = $('#topic').value,
     count = +$('#players').value
@@ -251,6 +262,9 @@ if (
 else {
   $('#try-list').hidden = false
   $('#try-list div').innerHTML = library
-    .map((g) => `<a href="/test?game=${g.id}">${esc(g.name)} <span>→</span></a>`)
+    .map(
+      (g) =>
+        `<a href="${g.kind === 'economics' ? '/economics/?test=' : '/test?game='}${g.id}">${esc(g.name)} <span>→</span></a>`,
+    )
     .join('')
 }

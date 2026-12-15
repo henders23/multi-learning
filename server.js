@@ -284,6 +284,10 @@ function run(ws, m) {
 }
 const server = createServer((req, res) => {
   const path = req.url.split('?')[0]
+  if (path === '/economics') {
+    res.writeHead(302, { Location: '/economics/' + req.url.slice(path.length) })
+    return res.end()
+  }
   if (['/imposter', '/upgrade', '/analytica'].includes(path)) {
     res.writeHead(302, { Location: path + '/' })
     return res.end()
